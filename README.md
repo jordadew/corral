@@ -1,4 +1,6 @@
-# corral
+<p align="center"><img src="docs/banner.png" width="720" alt="corral: the word CORRAL penned inside a fence, agent marks scattered around it. A stronger herd: more agents in parallel, each one in view."></p>
+
+<h1 align="center">corral</h1>
 
 My full [herdr](https://github.com/herdrdev/herdr) setup for running many Claude Code and Codex agents at once:
 agents grouped by space, animated marks while they work, a colour and a sign for each state, ALL CAPS sidebar headers,

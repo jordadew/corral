@@ -364,8 +364,70 @@ def scene_keepspace():
         h.close()
 
 
-SCENES = {"groups": scene_groups, "spinners": scene_spinners, "states": scene_states, "ask": scene_ask,
-          "caps": scene_caps, "workers": scene_workers, "keepspace": scene_keepspace}
+BANNER_WORD = [
+    " ██████╗ ██████╗ ██████╗ ██████╗  █████╗ ██╗     ",
+    "██╔════╝██╔═══██╗██╔══██╗██╔══██╗██╔══██╗██║     ",
+    "██║     ██║   ██║██████╔╝██████╔╝███████║██║     ",
+    "██║     ██║   ██║██╔══██╗██╔══██╗██╔══██║██║     ",
+    "╚██████╗╚██████╔╝██║  ██║██║  ██║██║  ██║███████╗",
+    " ╚═════╝ ╚═════╝ ╚═╝  ╚═╝╚═╝  ╚═╝╚═╝  ╚═╝╚══════╝"]
+BANNER_SUB = "a stronger herd: more agents in parallel, each one in view"
+
+
+def banner_grid():
+    """The banner as a character grid: the word penned in a fence with a gate in the bottom rail,
+    agent marks scattered evenly around it. Returns (rows of (char, colour)), plain-text lines."""
+    pw, m, y0, iw, ih = 59, 9, 2, 57, 8
+    w, h = pw + 2 * m, 16
+    g = [[(" ", None) for _ in range(w)] for _ in range(h)]
+
+    def put(t, x, y, c):
+        for i, ch in enumerate(t):
+            if 0 <= y < h and 0 <= x + i < w:
+                g[y][x + i] = (ch, c)
+    rail, fill, shade, sub = "#524f67", "#e0def4", "#524f67", "#908caa"
+    top = "╓" + "".join("╥" if i % 3 == 0 else "─" for i in range(1, iw + 1)) + "╖"
+    bot = "╙" + "".join("╨" if i % 3 == 0 else "─" for i in range(1, iw + 1)) + "╜"
+    put(top, m, y0, rail)
+    put(bot, m, y0 + ih + 1, rail)
+    for y in range(1, ih + 1):
+        put("║", m, y0 + y, rail)
+        put("║", m + iw + 1, y0 + y, rail)
+    put(" " * 6, m + 27, y0 + ih + 1, None)  # the gate
+    for i, line in enumerate(BANNER_WORD):
+        for j, ch in enumerate(line):
+            put(ch, m + 5 + j, y0 + 2 + i, fill if ch == "█" else shade)
+    marks = {"c": ("❋", "#d97757"), "x": ("❀", "#e0def4"), "b": ("✦", "#4285f4"), "s": ("✻", "#d97757"),
+             "w": ("✶", "#e0def4"), "t": ("✳", "#d97757")}
+    r = lambda x: w - 1 - x  # mirror to the right side
+    for k, x, y in [("c", 2, 1), ("x", 22, 0), ("b", r(22), 1), ("s", r(2), 0), ("x", 3, 6), ("c", 5, 9),
+                    ("b", r(4), 5), ("c", r(3), 9), ("w", r(9), 12), ("t", 9, 12),
+                    ("c", m + 29, y0 + 10), ("x", m + 31, y0 + 11)]:
+        put(marks[k][0], x, y, marks[k][1])
+    put(BANNER_SUB, (w - len(BANNER_SUB)) // 2, 15, sub)
+    return g, ["".join(ch for ch, _ in row).rstrip() for row in g]
+
+
+def scene_banner():
+    g, text = banner_grid()
+    asc, desc = FONT.getmetrics()
+    ch = asc + desc  # natural line height, so box-drawing strokes join up
+    w, h = len(g[0]) * CW + 2 * PAD, len(g) * ch + 2 * PAD
+    img = Image.new("RGB", (w, h), BG)
+    d = ImageDraw.Draw(img)
+    for y, row in enumerate(g):
+        for x, (c, col) in enumerate(row):
+            px, py = PAD + x * CW, PAD + y * ch
+            if c == "█":
+                d.rectangle([px, py, px + CW, py + ch], fill=col)
+            elif c.strip():
+                d.text((px, py), c, font=SYM if c in SYM_CHARS else FONT, fill=col)
+    img.save(os.path.join(OUT, "banner.png"))
+    open(os.path.join(OUT, "banner.txt"), "w").write("\n".join(text) + "\n")
+
+
+SCENES = {"banner": scene_banner, "groups": scene_groups, "spinners": scene_spinners, "states": scene_states,
+          "ask": scene_ask, "caps": scene_caps, "workers": scene_workers, "keepspace": scene_keepspace}
 
 if __name__ == "__main__":
     for name in sys.argv[1:] or SCENES:
