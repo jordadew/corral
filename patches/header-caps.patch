@@ -1,0 +1,229 @@
+diff --git a/src/client/shell.rs b/src/client/shell.rs
+index 2d18044..dbd6256 100644
+--- a/src/client/shell.rs
++++ b/src/client/shell.rs
+@@ -18,6 +18,7 @@ mod endpoint_sidebar;
+ mod endpoints;
+ pub(super) use endpoints::*;
+ mod global_menu;
++mod header_style;
+ mod graphics;
+ mod input;
+ mod input_source;
+diff --git a/src/client/shell/agent_sidebar.rs b/src/client/shell/agent_sidebar.rs
+index e43ab8c..b695be2 100644
+--- a/src/client/shell/agent_sidebar.rs
++++ b/src/client/shell/agent_sidebar.rs
+@@ -108,20 +108,20 @@ pub(super) fn render_agent_panel_header(
+     if area.height < 2 {
+         return false;
+     }
++    let (hx, htext, hstyle) = super::header_style::header("agents", &config.palette);
+     put_text(
+         buffer,
+-        area.x,
++        area.x.saturating_add(hx),
+         area.y + 1,
+-        area.width,
+-        " agents",
+-        Style::default()
+-            .fg(config.palette.overlay0)
+-            .add_modifier(Modifier::BOLD),
++        area.width.saturating_sub(hx),
++        &htext,
++        hstyle,
+     );
+-    let sort_label = agent_view_label.unwrap_or(match config.agent_panel_sort {
++    let sort_owned = super::header_style::label(match config.agent_panel_sort {
+         crate::config::AgentPanelSortConfig::Spaces => "grouped",
+         crate::config::AgentPanelSortConfig::Priority => "priority",
+     });
++    let sort_label = agent_view_label.unwrap_or(&sort_owned);
+     let sort_width = display_width(sort_label).min(area.width as usize) as u16;
+     let sort_rect = Rect::new(
+         area.right().saturating_sub(sort_width),
+diff --git a/src/client/shell/header_style.rs b/src/client/shell/header_style.rs
+new file mode 100644
+index 0000000..c9f4463
+--- /dev/null
++++ b/src/client/shell/header_style.rs
+@@ -0,0 +1,87 @@
++// PROTOTYPE (local patch): sidebar header/footer text variants, picked by HERDR_HEADER_VARIANT=0..5.
++use ratatui::style::{Modifier, Style};
++use std::sync::OnceLock;
++
++use crate::app::state::Palette;
++
++pub(super) fn variant() -> u8 {
++    static V: OnceLock<u8> = OnceLock::new();
++    *V.get_or_init(|| {
++        std::env::var("HERDR_HEADER_VARIANT")
++            .ok()
++            .and_then(|v| v.trim().trim_start_matches('v').parse().ok())
++            .unwrap_or(1)
++    })
++}
++
++fn tracked(s: &str) -> String {
++    s.chars().map(|c| c.to_string()).collect::<Vec<_>>().join(" ")
++}
++
++fn title(s: &str) -> String {
++    let mut c = s.chars();
++    c.next().map(|f| f.to_uppercase().collect::<String>() + c.as_str()).unwrap_or_default()
++}
++
++fn small_caps(s: &str) -> String {
++    s.chars()
++        .map(|c| match c {
++            'a' => 'ᴀ', 'b' => 'ʙ', 'c' => 'ᴄ', 'd' => 'ᴅ', 'e' => 'ᴇ', 'g' => 'ɢ', 'h' => 'ʜ',
++            'i' => 'ɪ', 'j' => 'ᴊ', 'k' => 'ᴋ', 'l' => 'ʟ', 'm' => 'ᴍ', 'n' => 'ɴ', 'o' => 'ᴏ',
++            'p' => 'ᴘ', 'r' => 'ʀ', 's' => 'ꜱ', 't' => 'ᴛ', 'u' => 'ᴜ', 'w' => 'ᴡ', 'y' => 'ʏ',
++            'z' => 'ᴢ', other => other,
++        })
++        .collect()
++}
++
++/// (x offset, text, style) for a section header ("spaces" / "agents").
++pub(super) fn header(name: &str, palette: &Palette) -> (u16, String, Style) {
++    let base = Style::default().fg(palette.overlay0).add_modifier(Modifier::BOLD);
++    match variant() {
++        1 => (0, format!(" {}", name.to_uppercase()), base),
++        2 => (0, format!(" {}", tracked(&name.to_uppercase())), base),
++        3 => (0, format!(" ◆ {}", title(name)), base),
++        4 => (0, format!(" {}", small_caps(name)), base),
++        5 => (
++            1,
++            format!(" {} ", name.to_uppercase()),
++            Style::default()
++                .fg(palette.sidebar_bg)
++                .bg(palette.overlay0)
++                .add_modifier(Modifier::BOLD),
++        ),
++        _ => (0, format!(" {name}"), base),
++    }
++}
++
++/// Footer / toggle labels: "new", "menu", "collapse", "grouped", "priority".
++pub(super) fn label(kind: &str) -> String {
++    let v = variant();
++    let s = match (v, kind) {
++        (_, "collapse") if v == 3 => "‹",
++        (_, "collapse") => "«",
++        (1, "new") => " + NEW",
++        (1, "menu") => "MENU",
++        (1, "grouped") => "GROUPED",
++        (1, "priority") => "PRIORITY",
++        (2, "new") => " + new",
++        (2, "menu") => "≡ menu",
++        (2, "grouped") => "⇅ grouped",
++        (2, "priority") => "⇅ priority",
++        (3, "new") => " + New",
++        (3, "menu") => "Menu ⋯",
++        (3, "grouped") => "Grouped ▾",
++        (3, "priority") => "Priority ▾",
++        (4, "new") => " + ɴᴇᴡ",
++        (4, "menu") => "ᴍᴇɴᴜ",
++        (4, "grouped") => "ɢʀᴏᴜᴘᴇᴅ",
++        (4, "priority") => "ᴘʀɪᴏʀɪᴛʏ",
++        (5, "new") => " +",
++        (5, "menu") => "≡",
++        (5, "grouped") => "⇅",
++        (5, "priority") => "↯",
++        (_, "new") => " new",
++        (_, k) => return k.to_string(),
++    };
++    s.to_string()
++}
+diff --git a/src/client/shell/sidebar.rs b/src/client/shell/sidebar.rs
+index 46c3a1a..45ea02f 100644
+--- a/src/client/shell/sidebar.rs
++++ b/src/client/shell/sidebar.rs
+@@ -215,15 +215,14 @@ pub(crate) fn render_sidebar(
+         crate::ui::expanded_sidebar_sections(area, state.sidebar_section_split);
+     hits.sidebar_section_divider =
+         crate::ui::sidebar_section_divider_rect(area, state.sidebar_section_split);
++    let (hx, htext, hstyle) = super::header_style::header("spaces", palette);
+     put_text(
+         buffer,
+-        workspace_area.x,
++        workspace_area.x.saturating_add(hx),
+         workspace_area.y,
+-        workspace_area.width,
+-        " spaces",
+-        Style::default()
+-            .fg(palette.overlay0)
+-            .add_modifier(Modifier::BOLD),
++        workspace_area.width.saturating_sub(hx),
++        &htext,
++        hstyle,
+     );
+ 
+     let entries = workspace_entries(snapshot, state.collapsed_groups);
+@@ -377,10 +376,12 @@ pub(crate) fn render_sidebar(
+ 
+     let footer_y = workspace_area.bottom().saturating_sub(1);
+     if config.mouse_capture {
++        let new_label = super::header_style::label("new");
++        let menu_label = super::header_style::label("menu");
+         hits.new_workspace = Rect::new(
+             workspace_area.x,
+             footer_y,
+-            5.min(workspace_area.width),
++            (display_width(&new_label) + 1).min(workspace_area.width),
+             u16::from(workspace_area.height > 0),
+         );
+         put_text(
+@@ -388,11 +389,12 @@ pub(crate) fn render_sidebar(
+             workspace_area.x,
+             footer_y,
+             workspace_area.width,
+-            " new",
++            &new_label,
+             Style::default().fg(palette.overlay0),
+         );
+         let attention = super::super::global_menu::global_menu_attention(snapshot);
+-        let launcher_width = if attention { 8 } else { 6 }.min(workspace_area.width);
++        let menu_w = display_width(&menu_label);
++        let launcher_width = if attention { menu_w + 4 } else { menu_w + 2 }.min(workspace_area.width);
+         hits.global_launcher = Rect::new(
+             workspace_area.right().saturating_sub(launcher_width),
+             footer_y,
+@@ -400,7 +402,7 @@ pub(crate) fn render_sidebar(
+             1,
+         );
+         if attention {
+-            let start_x = workspace_area.right().saturating_sub(6);
++            let start_x = workspace_area.right().saturating_sub(menu_w + 2);
+             put_text(
+                 buffer,
+                 start_x,
+@@ -415,8 +417,8 @@ pub(crate) fn render_sidebar(
+                 buffer,
+                 start_x.saturating_add(2),
+                 footer_y,
+-                4,
+-                "menu",
++                menu_w,
++                &menu_label,
+                 Style::default().fg(palette.overlay0),
+             );
+         } else {
+@@ -424,7 +426,7 @@ pub(crate) fn render_sidebar(
+                 buffer,
+                 workspace_area,
+                 footer_y,
+-                "menu",
++                &menu_label,
+                 Style::default().fg(palette.overlay0),
+             );
+         }
+@@ -450,7 +452,7 @@ pub(crate) fn render_sidebar(
+         hits.sidebar_toggle.x,
+         hits.sidebar_toggle.y,
+         hits.sidebar_toggle.width,
+-        "«",
++        &super::header_style::label("collapse"),
+         Style::default().fg(palette.overlay0),
+     );
+ }

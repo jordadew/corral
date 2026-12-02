@@ -1,0 +1,20 @@
+# Space Groups (14-11): a header row + gap per space in the Agents sidebar.
+# Method copied from hhdebb/herdr-radar: tag the FIRST agent of each space with
+# $group (its own row in [ui.sidebar.agents]) and the LAST with $gap; empty
+# tokens collapse, so each header shows once per group. Needs
+# agent_panel_sort = "spaces" so a space's agents sit together.
+# Remove: herdr plugin unlink jordadew.space-groups, then drop the $group/$gap rows.
+id = "jordadew.space-groups"
+name = "Space Groups"
+version = "0.1.0"
+min_herdr_version = "0.9.0"
+description = "Header and gap per space in the Agents sidebar"
+platforms = ["macos", "linux"]
+
+[[startup]]
+command = ["python3", "groups.py", "--restore"]
+
+# startup only runs on a fresh server; this revives the daemon after install/crash
+[[events]]
+on = "workspace.focused"
+command = ["python3", "groups.py", "--restore"]

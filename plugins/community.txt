@@ -1,0 +1,8 @@
+# plugin id                      GitHub source (herdr plugin install)               pinned commit
+xzedx.easyjump                   danielannan17/herdr-plugins/herdr-easyjump          01ff1a667104152e237dfc10a11abe2b67eaa894
+herdr-notes                      danielannan17/herdr-plugins/herdr-notes             01ff1a667104152e237dfc10a11abe2b67eaa894
+herdr-dashboard                  danielannan17/herdr-plugins/dashboard               01ff1a667104152e237dfc10a11abe2b67eaa894
+newro.agent-nav                  newro/herdr-agent-nav                               257bbbacc98098947a8d0bb1b2b7e6cf695ffbaa
+herdr-session-parker             iviaxpow3r/herdr-session-parker                     7c9c6a5b3d9152ad71ea024952be49a034f16f16
+# names each agent tab from what it's doing; needs uv + an AI provider key (its "Edit provider credentials" action)
+chrismalone.agent-smart-rename   danielannan17/herdr-plugins/agent-smart-rename      01ff1a667104152e237dfc10a11abe2b67eaa894

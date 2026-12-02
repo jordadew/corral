@@ -1,0 +1,13 @@
+#!/bin/zsh
+# herdr quiet hours: sounds off 22:00-07:59, on from 08:00. Run by launchd (launchd/herdr-quiet-hours.plist).
+CFG="$HOME/.config/herdr/config.toml"
+H=$(date +%H)
+if (( 10#$H >= 22 || 10#$H < 8 )); then V=false; else V=true; fi
+# flip only the enabled line inside [ui.sound]
+/usr/bin/awk -v v="$V" '
+  /^\[/ { insec = ($0 == "[ui.sound]") }
+  insec && /^enabled[ \t]*=/ { print "enabled = " v; next }
+  { print }' "$CFG" > "$CFG.tmp" && mv "$CFG.tmp" "$CFG"
+herdr=$(command -v herdr || echo "$HOME/.local/bin/herdr")
+"$herdr" server reload-config >/dev/null 2>&1
+echo "$(date '+%F %T') sound enabled=$V"

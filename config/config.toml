@@ -1,0 +1,205 @@
+onboarding = false
+
+[ui]
+show_agent_labels_on_pane_borders = true
+confirm_close = false
+sidebar_width = 32
+
+agent_panel_sort = "spaces"
+[ui.sound]
+enabled = true
+# done: "Soft confirm, synth" by packsmithy (freesound.org/s/878296, CC BY 4.0). 
+# done_path = "sounds/done.mp3"   (not shipped; see sounds/README.md)
+# request: "Elevator tone" from Mixkit (mixkit.co, free licence, no credit needed).
+# request_path = "sounds/request.mp3"
+
+[ui.toast]
+delivery = "herdr"
+
+[theme]
+name = "rose-pine"
+auto_switch = false
+
+[terminal]
+# every new tab starts here (corral keeps all spaces in one folder; see README)
+new_cwd = "~/AI"
+
+# --- plugins + direct chords (added 2026-11-06) ---
+[keys]
+# prefix ctrl+z (14-11): Karabiner Caps Lock doesn't reach the iPad over Tailscale. ctrl+b kept as extra so Caps Lock on the Mac still works.
+# ctrl+z twice = literal ctrl+z (suspend) to the pane
+prefix = "ctrl+z"
+extra_prefixes = ["ctrl+b"]
+focus_pane_left = ["prefix+h", "ctrl+alt+h"]
+focus_pane_down = ["prefix+j", "ctrl+alt+j"]
+focus_pane_up = ["prefix+k", "ctrl+alt+k"]
+focus_pane_right = ["prefix+l", "ctrl+alt+l"]
+previous_tab = ["prefix+p", "ctrl+alt+["]
+next_tab = ["prefix+n", "ctrl+alt+]"]
+new_tab = "prefix+alt+c"
+# detach moved off prefix+q (14-11): q is now close
+detach = "prefix+ctrl+q"
+split_vertical = ["prefix+v", "ctrl+alt+d"]
+split_horizontal = ["prefix+minus", "ctrl+alt+shift+d"]
+zoom = ["prefix+z", "ctrl+alt+z"]
+# close keys go through herdr-keep-space (below) so a space's last tab never closes the space
+close_pane = ""
+close_tab = ""
+
+# easyjump
+[[keys.command]]
+key = "prefix+f"
+type = "plugin_action"
+command = "xzedx.easyjump.open"
+description = "easyjump: hint jump"
+
+[[keys.command]]
+key = "prefix+shift+f"
+type = "plugin_action"
+command = "xzedx.easyjump.back"
+description = "easyjump: jump back"
+
+[[keys.command]]
+key = "prefix+alt+f"
+type = "plugin_action"
+command = "xzedx.easyjump.open-list"
+description = "easyjump: list popup"
+
+# notes
+[[keys.command]]
+key = "prefix+m"
+type = "plugin_action"
+command = "herdr-notes.open-notes"
+description = "toggle notes"
+
+# agent-nav
+[[keys.command]]
+key = "prefix+comma"
+type = "plugin_action"
+command = "newro.agent-nav.prev"
+description = "previous agent"
+
+[[keys.command]]
+key = "prefix+period"
+type = "plugin_action"
+command = "newro.agent-nav.next"
+description = "next agent"
+
+[[keys.command]]
+key = "prefix+u"
+type = "plugin_action"
+command = "newro.agent-nav.back"
+description = "back to last agent"
+
+# session-parker
+[[keys.command]]
+key = "prefix+a"
+type = "plugin_action"
+command = "herdr-session-parker.park-current-pane"
+description = "park pane"
+
+[[keys.command]]
+key = "prefix+t"
+type = "plugin_action"
+command = "herdr-session-parker.park-current-tab"
+description = "park tab"
+
+[[keys.command]]
+key = "prefix+y"
+type = "plugin_action"
+command = "herdr-session-parker.resume-current"
+description = "resume parked session"
+
+# sidebar rows: easyjump $hint + agent-nav $num/$lastbar merged
+[ui.sidebar.spaces]
+rows = [["state_icon", { token = "$hint", fg = "#f6c177", bold = true }, "workspace"]]
+
+[ui.sidebar.agents]
+# space headers (14-11): $group/$gap come from plugin jordadew.space-groups
+# (plugins/local/space-groups); empty tokens collapse, so each shows once per space
+row_gap = 0
+rows = [
+  [{ token = "$group", fg = "#908caa", bold = true, dim = false }],
+  [{ token = "$mark", fg = "#908caa", rules = [
+      # agent colour by zero-width tag length (space-groups TAGS), longest first
+      { contains = "\u200b\u200b\u200b\u200b", fg = "#4285f4" },
+      { contains = "\u200b\u200b\u200b", fg = "#e0def4" },
+      { contains = "\u200b\u200b", fg = "#d97757" }] },
+   { token = "$t_blocked", fg = "#eb6f92", bold = true },
+   # "? " waiting on Jordan's answer (02-12): space-groups "ask" state, orange
+   { token = "$t_ask", fg = "#ff8c3a", bold = true },
+   { token = "$t_working", fg = "#f6c177", bold = true },
+   { token = "$t_done", fg = "#9ccfd8", bold = true },
+   { token = "$t_idle", fg = "#e0def4" },
+   { token = "$t_unknown", fg = "#6e6a86" },
+   { token = "$hint", fg = "#f6c177", bold = true },
+   { token = "$lastbar", fg = "#eb6f92", dim = false, bold = true }],
+  [{ token = "$gap" }],  # 1 blank line between spaces (was 2; tight on iPad, 14-11)
+]
+
+# new agent tabs, no popup (2026-11-14; was danielannan17.new-tab popup). Native dialog on prefix+alt+c (swapped with Codex 14-11)
+[[keys.command]]
+key = "prefix+c"
+type = "shell"
+command = "__HOME__/.local/bin/herdr-new-agent claude"
+description = "new Claude tab"
+
+[[keys.command]]
+key = "ctrl+alt+c"
+type = "shell"
+command = "__HOME__/.local/bin/herdr-new-agent claude"
+description = "new Claude tab"
+
+[[keys.command]]
+key = "prefix+shift+c"
+type = "shell"
+command = "__HOME__/.local/bin/herdr-new-agent codex"
+description = "new Codex tab"
+
+# dashboard
+[[keys.command]]
+key = "prefix+d"
+type = "plugin_action"
+command = "herdr-dashboard.open"
+description = "toggle dashboard"
+
+# herdr-spaces: recreate missing spaces listed in ~/.config/herdr/spaces.txt
+[[keys.command]]
+key = "prefix+shift+s"
+type = "shell"
+command = "__HOME__/.local/bin/herdr-spaces"
+description = "restore project spaces"
+
+# optional: Tally popup (github.com/jordadew/tally), install it first
+# [[keys.command]]
+# key = "prefix+$"
+# type = "plugin_action"
+# command = "jordadew.tally.open"
+# description = "Tally"
+#
+# [[keys.command]]
+# key = "ctrl+t"
+# type = "plugin_action"
+# command = "jordadew.tally.open"
+# description = "Tally (ctrl+t again closes it)"
+
+# keep spaces (added 2026-11-14): closing a space's last tab leaves a fresh shell tab
+# close moved x -> q (14-11): x sat next to c (new agent) and closed instances by accident
+[[keys.command]]
+key = "prefix+q"
+type = "shell"
+command = "__HOME__/.local/bin/herdr-keep-space pane"
+description = "close pane (keeps the space)"
+
+[[keys.command]]
+key = "prefix+shift+q"
+type = "shell"
+command = "__HOME__/.local/bin/herdr-keep-space tab"
+description = "close tab (keeps the space)"
+
+# stop key (20-11): Carn.app owns ctrl+c system-wide, so ctrl+shift+s sends ctrl+c to the focused pane
+[[keys.command]]
+key = "ctrl+shift+s"
+type = "shell"
+command = "__HOME__/.local/bin/herdr-interrupt"
+description = "send ctrl+c (stop)"

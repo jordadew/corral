@@ -1,0 +1,28 @@
+#!/bin/bash
+# herdr-keep-space: closing a space's last tab leaves a fresh shell tab, so the space stays.
+# herdr deletes a workspace when its last tab goes; there is no setting for it (0.9.5).
+#   herdr-keep-space tab   close the focused tab   (bound to prefix+shift+q)
+#   herdr-keep-space pane  close the focused pane  (bound to prefix+q)
+#   herdr-keep-space exit  only add the spare tab  (called by zshexit, see shell/zshrc.snippet)
+# The pane.exited plugin event fires after the space is already gone, so it can't do this.
+set -uo pipefail
+mode=${1:-tab}
+ws=${HERDR_ACTIVE_WORKSPACE_ID:-${HERDR_WORKSPACE_ID:-}}
+tab=${HERDR_ACTIVE_TAB_ID:-${HERDR_TAB_ID:-}}
+pane=${HERDR_ACTIVE_PANE_ID:-${HERDR_PANE_ID:-}}
+[[ -n $ws && -n $tab ]] || exit 0
+cwd=${CORRAL_CWD:-$HOME/AI}; [[ -d $cwd ]] || cwd=$HOME
+
+tabs=$(herdr tab list --workspace "$ws" | jq '.result.tabs | length')
+panes=$(herdr tab get "$tab" | jq '.result.tab.pane_count')
+
+last=0
+[[ $tabs == 1 ]] && { [[ $mode == tab ]] || [[ $panes == 1 ]]; } && last=1
+if [[ $last == 1 ]]; then
+  herdr tab create --workspace "$ws" --cwd "$cwd" --label "·" --focus >/dev/null
+fi
+
+case $mode in
+  tab)  herdr tab close "$tab" >/dev/null ;;
+  pane) herdr pane close "$pane" >/dev/null ;;
+esac

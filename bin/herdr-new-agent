@@ -1,0 +1,11 @@
+#!/bin/bash
+# herdr-new-agent: new tab in the current space, running an agent, no popup.
+#   herdr-new-agent claude   (prefix+c, ctrl+alt+c)
+#   herdr-new-agent codex    (prefix+shift+c)
+set -uo pipefail
+cmd=${1:-claude}
+ws=${HERDR_ACTIVE_WORKSPACE_ID:-${HERDR_WORKSPACE_ID:-}}
+args=(--focus)
+[[ -n $ws ]] && args+=(--workspace "$ws")
+pane=$(herdr tab create "${args[@]}" | jq -r '.result.root_pane.pane_id // .result.tab.root_pane.pane_id // empty')
+[[ -n $pane ]] && herdr pane run "$pane" "$cmd" >/dev/null

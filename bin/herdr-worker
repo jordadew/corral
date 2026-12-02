@@ -1,0 +1,174 @@
+#!/usr/bin/env python3
+"""herdr-worker: start Claude or Codex workers in their own herdr tabs, from any shell or agent.
+
+A worker can run this too, so agents can spawn and steer other agents.
+
+  herdr-worker spawn [--space S] [--kind claude|codex] [--name N] [--cwd DIR]   prompt on stdin
+  herdr-worker list
+  herdr-worker read <name> [--lines N]
+  herdr-worker tell <name>                                                      text on stdin
+  herdr-worker stop <name>
+
+Workers start in --cwd, else $CORRAL_CWD, else ~/AI if it exists, else here.
+The space is created if it doesn't exist (default: the caller's space, else "Workers").
+Each prompt gets a short footer asking the worker to end with a STATUS line; the space-groups
+plugin shows `STATUS: needs-you: …` as an orange "?" in the sidebar.
+Agent flags: CORRAL_CLAUDE_ARGS / CORRAL_CODEX_ARGS (shell-quoted), defaults below.
+"""
+import argparse, json, os, re, shlex, subprocess, sys
+
+DEFAULT_ARGS = {
+    "claude": "--permission-mode auto",
+    "codex": "--sandbox workspace-write --ask-for-approval on-request",
+}
+FOOTER = ("\n\nWhen you finish, end your final message with exactly one last line: `STATUS: done`, or "
+          "`STATUS: needs-you: <your question>` if you need an answer before you can go on.")
+
+
+def herdr(*args, check=True):
+    p = subprocess.run(["herdr", *args], capture_output=True, text=True)
+    if check and p.returncode:
+        sys.exit(f"herdr {' '.join(args[:2])}: {(p.stderr or p.stdout).strip()}")
+    try:
+        msg = json.loads(p.stdout.strip() or p.stderr)
+    except ValueError:
+        return p.stdout
+    if check and msg.get("error"):
+        sys.exit(f"herdr {' '.join(args[:2])}: {msg['error']}")
+    return msg.get("result", msg)
+
+
+def agents():
+    return herdr("agent", "list")["agents"]
+
+
+REGISTRY = os.path.expanduser(os.environ.get("XDG_STATE_HOME", "~/.local/state")) + "/corral/workers.json"
+
+
+def registry():
+    try:
+        return json.load(open(REGISTRY))
+    except (OSError, ValueError):
+        return {}
+
+
+def remember(name, pane):
+    reg = registry()
+    live = {a.get("pane_id") for a in agents()}
+    reg = {n: p for n, p in reg.items() if p in live}  # drop closed workers
+    reg[name] = pane
+    os.makedirs(os.path.dirname(REGISTRY), exist_ok=True)
+    json.dump(reg, open(REGISTRY, "w"), indent=1)
+
+
+def find(name):
+    """By spawn name (kept in a registry: plugins like agent-smart-rename rename tabs), pane id or herdr name."""
+    live = agents()
+    pane = registry().get(name, name)
+    hits = [a for a in live if a.get("pane_id") == pane] or [a for a in live if a.get("name") == name] or \
+           [a for a in live if (a.get("name") or "").startswith(name)]
+    if len(hits) != 1:
+        sys.exit(f"no single agent matches {name!r}" + (f" ({len(hits)} match)" if hits else ""))
+    return hits[0]
+
+
+def slug(text, words=3):
+    w = re.findall(r"[a-z0-9]+", text.lower())
+    return "-".join(w[:words]) or "worker"
+
+
+def space_id(label):
+    for w in herdr("workspace", "list")["workspaces"]:
+        if (w.get("label") or "").lower() == label.lower():
+            return w["workspace_id"]
+    return None
+
+
+def submit(target, text):
+    try:
+        herdr("agent", "prompt", target, text, "--wait", "--until", "working", "--until", "done",
+              "--until", "blocked", "--timeout", "15000")
+    except SystemExit as e:
+        if "timeout" not in str(e):  # still busy after 15 s means it started
+            raise
+
+
+def spawn(a):
+    prompt = sys.stdin.read().strip()
+    if not prompt:
+        sys.exit("empty prompt on stdin")
+    taken = {x.get("name") for x in agents()} | set(registry())
+    name, n = a.name or slug(prompt), 2
+    base = name
+    while name in taken:
+        name, n = f"{base}-{n}", n + 1
+    home_ai = os.path.expanduser("~/AI")
+    cwd = os.path.expanduser(a.cwd or os.environ.get("CORRAL_CWD")
+                             or (home_ai if os.path.isdir(home_ai) else os.getcwd()))
+    label = a.space or ("" if os.environ.get("HERDR_WORKSPACE_ID") else "Workers")
+    ws = space_id(label) if label else os.environ["HERDR_WORKSPACE_ID"]
+    if ws:
+        res = herdr("tab", "create", "--workspace", ws, "--cwd", cwd, "--label", name, "--no-focus")
+    else:
+        res = herdr("workspace", "create", "--cwd", cwd, "--label", label, "--no-focus")
+    pane = res["root_pane"]["pane_id"]
+    flags = shlex.split(os.environ.get(f"CORRAL_{a.kind.upper()}_ARGS", DEFAULT_ARGS[a.kind]))
+    start = herdr("agent", "start", name, "--kind", a.kind, "--pane", pane, "--timeout", "90000", "--", *flags,
+                  check=False)
+    if isinstance(start, dict) and start.get("error"):
+        sys.exit(f"{name} started in {pane} but isn't ready ({start['error'].get('message')}). "
+                 f"Answer its startup prompt there, then: herdr-worker tell {name}")
+    remember(name, pane)
+    submit(pane, prompt + FOOTER)
+    print(json.dumps({"name": name, "pane": pane, "kind": a.kind}))
+
+
+def list_(a):
+    labels = {w["workspace_id"]: w.get("label") for w in herdr("workspace", "list")["workspaces"]}
+    for x in agents():
+        print(f"{x.get('name')} · {labels.get(x.get('workspace_id'), '?')} · {x.get('agent_status')} · "
+              f"{x.get('agent')} · {x.get('pane_id')}")
+
+
+def read(a):
+    print(herdr("pane", "read", find(a.name)["pane_id"], "--source", "recent-unwrapped",
+                "--lines", str(a.lines)))
+
+
+def tell(a):
+    text = sys.stdin.read().strip()
+    if not text:
+        sys.exit("empty message on stdin")
+    x = find(a.name)
+    submit(x["pane_id"], text)
+    print(f"sent to {x['name']}")
+
+
+def stop(a):
+    x = find(a.name)
+    herdr("tab", "close", x["tab_id"])
+    print(f"stopped {x['name']}")
+
+
+def main():
+    ap = argparse.ArgumentParser(prog="herdr-worker", description=__doc__,
+                                 formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    s = sub.add_parser("spawn")
+    s.add_argument("--space"); s.add_argument("--name"); s.add_argument("--cwd")
+    s.add_argument("--kind", default="claude", choices=list(DEFAULT_ARGS))
+    s.set_defaults(fn=spawn)
+    sub.add_parser("list").set_defaults(fn=list_)
+    s = sub.add_parser("read"); s.add_argument("name"); s.add_argument("--lines", type=int, default=40)
+    s.set_defaults(fn=read)
+    s = sub.add_parser("tell"); s.add_argument("name"); s.set_defaults(fn=tell)
+    s = sub.add_parser("stop"); s.add_argument("name"); s.set_defaults(fn=stop)
+    a = ap.parse_args()
+    if not os.environ.get("HERDR_SOCKET_PATH") and subprocess.run(
+            ["herdr", "status", "server"], capture_output=True).returncode:
+        sys.exit("herdr server isn't running")
+    a.fn(a)
+
+
+if __name__ == "__main__":
+    main()

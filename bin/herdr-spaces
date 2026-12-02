@@ -1,0 +1,21 @@
+#!/bin/bash
+# herdr-spaces: make sure each space in ~/.config/herdr/spaces.txt exists, with a "·" tab.
+# One space label per line (# comments ok). Safe to re-run: creates only missing spaces.
+# Bound to prefix+shift+s. Every space starts in $CORRAL_CWD (default ~/AI, else ~): a repo cwd
+# would make the sidebar show that repo's branch.
+set -euo pipefail
+LIST=${CORRAL_SPACES:-$HOME/.config/herdr/spaces.txt}
+cwd=${CORRAL_CWD:-$HOME/AI}; [[ -d $cwd ]] || cwd=$HOME
+[[ -f $LIST ]] || { echo "no $LIST (one space name per line)"; exit 0; }
+
+while IFS= read -r name; do
+  name=${name%%#*}; name=$(echo "$name" | xargs)
+  [[ -z $name ]] && continue
+  ws=$(herdr workspace list | jq -r --arg n "$name" '.result.workspaces[] | select(.label==$n) | .workspace_id' | head -1)
+  if [[ -z $ws ]]; then
+    ws=$(herdr workspace create --cwd "$cwd" --label "$name" --no-focus | jq -r '.result.workspace.workspace_id')
+    tab=$(herdr tab list --workspace "$ws" | jq -r '.result.tabs[0].tab_id')
+    herdr tab rename "$tab" "·" >/dev/null
+    echo "created $name"
+  fi
+done < "$LIST"

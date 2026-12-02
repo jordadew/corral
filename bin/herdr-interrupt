@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# herdr-interrupt: send Ctrl-C to the focused pane. Bound to ctrl+shift+s (20-11),
+# for when another app grabs Ctrl-C system-wide.
+pane=$(herdr pane list | jq -r '[.. | objects | select(.focused? == true and .pane_id?)][0].pane_id // empty')
+[[ -n $pane ]] && herdr pane send-keys "$pane" ctrl+c >/dev/null
