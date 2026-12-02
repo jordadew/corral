@@ -21,6 +21,38 @@ keys that never close a space by accident, and a CLI that lets any tab (includin
 | **Quiet hours** | Sounds off 22:00–08:00 | `bin/herdr-quiet-hours`, `launchd/` |
 | **Community plugins** | easyjump, notes, dashboard, agent-nav, session-parker (pinned); smart-rename opt-in | `plugins/community.txt` |
 
+## See it
+
+All pictures are rendered from a real herdr with this repo's config and plugin code (`docs/shots/make.py`).
+
+**Space groups.** One header per space, its agents under it, a blank row between spaces.
+
+<img src="docs/space-groups.png" width="320" alt="Agents sidebar grouped under Website, API and Docs">
+
+**Agent spinners.** A working agent's mark animates: Claude cycles Claude Code's own shapes, Codex starts and ends on its ❀, Gemini and the rest get a braille spinner, each in its own colour.
+
+<img src="docs/spinners.gif" width="320" alt="Animated marks for working Claude, Codex, Gemini and OpenCode agents">
+
+**States.** A sign and a colour for each, so the tab that needs you stands out.
+
+<img src="docs/states.png" width="320" alt="‼ needs-permission in red, ? asks-you-something in orange, working in gold, ✓ finished in teal, idle in white">
+
+**Ask state.** When an agent ends its turn with a question for you, its tab turns orange `?`. Answer it and the `?` goes away.
+
+<img src="docs/ask.gif" width="320" alt="A tab goes from working to orange ? when the agent asks a question, back to working when answered, then ✓ done">
+
+**Workers.** An agent runs `herdr-worker spawn` and each worker gets its own tab in the same space.
+
+<img src="docs/workers.gif" width="320" alt="A lead agent's space fills with three worker tabs, all working">
+
+**Keep spaces.** Closing a space's last tab leaves a fresh `·` tab, so the space stays.
+
+<img src="docs/keep-space.gif" width="520" alt="Closing the changelog tab in Docs leaves a · tab and the Docs space">
+
+**ALL CAPS headers.** Stock herdr on the left, the patched build on the right.
+
+<img src="docs/caps.png" width="560" alt="Stock herdr sidebar with lowercase headers next to the patched one with SPACES, + NEW, MENU, AGENTS, GROUPED">
+
 ## Install
 
 ```bash
