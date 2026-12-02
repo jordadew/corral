@@ -64,6 +64,14 @@ git clone https://github.com/jordadew/corral && cd corral
 ./install.sh --smart-rename  # optional: AI-named tabs (sends pane text to an AI provider)
 ```
 
+Just the sidebar plugin, from herdr's plugin marketplace:
+
+```bash
+herdr plugin install jordadew/corral/plugins/space-groups
+```
+
+It writes the tokens; the rows that draw them live in `config/config.toml` (`[ui.sidebar.agents]`, `agent_panel_sort = "spaces"`), so copy those too.
+
 Needs herdr ≥ 0.9, `jq`, `python3`. Scripts go to `~/.local/bin` as symlinks to this repo, so `git pull` updates them.
 The config starts every tab in `~/AI`: change `new_cwd` and set `CORRAL_CWD` to your own folder.
 Caps headers: `patches/README.md`. Theme: Rosé Pine. Sidebar width 32.

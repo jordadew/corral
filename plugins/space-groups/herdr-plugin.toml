@@ -1,14 +1,14 @@
-# Space Groups (14-11): a header row + gap per space in the Agents sidebar.
-# Method copied from hhdebb/herdr-radar: tag the FIRST agent of each space with
-# $group (its own row in [ui.sidebar.agents]) and the LAST with $gap; empty
-# tokens collapse, so each header shows once per group. Needs
-# agent_panel_sort = "spaces" so a space's agents sit together.
-# Remove: herdr plugin unlink jordadew.space-groups, then drop the $group/$gap rows.
+# Space Groups, part of corral (github.com/jordadew/corral).
+# Install:  herdr plugin install jordadew/corral/plugins/space-groups
+# Then add corral's [ui.sidebar.agents] rows and agent_panel_sort = "spaces" to your config.toml
+# (config/config.toml in the repo, or ./install.sh); the plugin writes tokens, the rows draw them.
+# Method from hhdebb/herdr-radar: the FIRST agent of each space carries $group, the LAST $gap;
+# empty tokens collapse, so each header shows once per space.
 id = "jordadew.space-groups"
 name = "Space Groups"
-version = "0.1.0"
+version = "0.2.0"
 min_herdr_version = "0.9.0"
-description = "Header and gap per space in the Agents sidebar"
+description = "Agents grouped under a header per space, a mark and colour per agent that spins while it works, and a sign per state: blocked, asking you, working, done"
 platforms = ["macos", "linux"]
 
 [[startup]]
