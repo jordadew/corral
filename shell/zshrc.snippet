@@ -1,2 +1,6 @@
 # herdr: exit / Ctrl+D in a space's last tab leaves a fresh tab, so the space stays (bin/herdr-keep-space)
-[[ -n $HERDR_TAB_ID ]] && zshexit() { herdr-keep-space exit 2>/dev/null; }
+if [[ -n $HERDR_TAB_ID ]]; then
+  autoload -Uz add-zsh-hook
+  _corral_keep_space() { herdr-keep-space exit 2>/dev/null; }
+  add-zsh-hook zshexit _corral_keep_space
+fi

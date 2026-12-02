@@ -4,7 +4,7 @@ My full [herdr](https://github.com/herdrdev/herdr) setup for running many Claude
 agents grouped by space, animated marks while they work, a colour and a sign for each state, ALL CAPS sidebar headers,
 keys that never close a space by accident, and a CLI that lets any tab (including an agent) start more agent tabs.
 
-<img src="docs/sidebar.png" width="230" alt="Agents sidebar: tabs grouped under Quart, AI and Shikigami; ✓ done in teal, ? waiting on an answer in orange, working in gold">
+<img src="docs/sidebar.png" width="320" alt="Agents sidebar: tabs grouped under Website and API; ‼ blocked in red, ? waiting on an answer in orange, working in gold with a spinning mark, ✓ done in teal">
 
 ## What you get
 
@@ -15,11 +15,11 @@ keys that never close a space by accident, and a CLI that lets any tab (includin
 | **State colours** | `‼` red = blocked (permission prompt) · `?` orange = waiting for your answer · gold = working · `✓` teal = done | plugin + `config/config.toml` |
 | **Ask state** | A finished agent whose last reply asks you something (ends with a question, or `STATUS: needs-you: …`) turns orange `?`, and clears once you answer. Claude is read from its transcript, others from the screen | plugin |
 | **ALL CAPS headers** | SPACES / AGENTS / GROUPED / + NEW / MENU | `patches/` (patched build) |
-| **Workers** | `herdr-worker spawn` starts Claude/Codex in its own tab with a brief, plus `list`, `read`, `tell`, `stop`. Agents can call it, so workers start workers | `bin/herdr-worker`, `skills/herdr-worker` |
+| **Workers** | `herdr-worker spawn` starts Claude/Codex in its own tab with a brief (Claude asks for permissions as usual; set `CORRAL_CLAUDE_ARGS="--permission-mode auto"` for unattended workers), plus `list`, `read`, `tell`, `stop`. Agents can call it, so workers start workers | `bin/herdr-worker`, `skills/herdr-worker` |
 | **Keep spaces** | herdr deletes a space when its last tab closes; these close keys (and `exit`) leave a fresh `·` tab instead | `bin/herdr-keep-space`, `shell/zshrc.snippet` |
 | **Spaces list** | `prefix+shift+s` recreates any missing space from `~/.config/herdr/spaces.txt` | `bin/herdr-spaces` |
 | **Quiet hours** | Sounds off 22:00–08:00 | `bin/herdr-quiet-hours`, `launchd/` |
-| **Community plugins** | easyjump, notes, dashboard, agent-nav, session-parker, smart-rename | `plugins/community.txt` |
+| **Community plugins** | easyjump, notes, dashboard, agent-nav, session-parker (pinned); smart-rename opt-in | `plugins/community.txt` |
 
 ## Install
 
@@ -29,6 +29,7 @@ git clone https://github.com/jordadew/corral && cd corral
 ./install.sh --config        # replace your config.toml (backed up)
 ./install.sh --quiet-hours   # optional: mute sounds at night (macOS)
 ./install.sh --skill         # optional: teach Claude Code the herdr-worker CLI
+./install.sh --smart-rename  # optional: AI-named tabs (sends pane text to an AI provider)
 ```
 
 Needs herdr ≥ 0.9, `jq`, `python3`. Scripts go to `~/.local/bin` as symlinks to this repo, so `git pull` updates them.
@@ -73,4 +74,4 @@ an invisible run of zero-width spaces whose length the `$mark` rules map to a co
 
 ## Licence
 
-MIT for this repo. herdr is Apache-2.0; the patch is a change to it. Sounds aren't included (`sounds/README.md`).
+MIT for this repo, except `patches/header-caps.patch`, which modifies herdr and is Apache-2.0 like herdr. Sounds aren't included (`sounds/README.md`).

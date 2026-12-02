@@ -18,7 +18,7 @@ Agent flags: CORRAL_CLAUDE_ARGS / CORRAL_CODEX_ARGS (shell-quoted), defaults bel
 import argparse, json, os, re, shlex, subprocess, sys
 
 DEFAULT_ARGS = {
-    "claude": "--permission-mode auto",
+    "claude": "",  # opt in to unattended workers: CORRAL_CLAUDE_ARGS="--permission-mode auto"
     "codex": "--sandbox workspace-write --ask-for-approval on-request",
 }
 FOOTER = ("\n\nWhen you finish, end your final message with exactly one last line: `STATUS: done`, or "

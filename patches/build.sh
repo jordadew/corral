@@ -5,14 +5,19 @@
 set -euo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd)
 REF=${REF:-ee5bfb5041bb3e4a49d591c72308aae3c81ecdde}
-SRC=${SRC:-$HOME/.cache/corral/herdr-src}
+CACHE=$HOME/.cache/corral/herdr-src
+SRC=${SRC:-$CACHE}
 : "${ZIG:?set ZIG to a Zig 0.16.0 binary}"
 [[ -d $SRC/.git ]] || git clone https://github.com/herdrdev/herdr "$SRC"
-cd "$SRC"; git fetch -q origin; git checkout -q -f "$REF"; git clean -fdq
+cd "$SRC"
+# checkout -f + clean wipe local work: only ever in our own cache, or a clean checkout
+if [[ $SRC != "$CACHE" && -n $(git status --porcelain) ]]; then echo "$SRC has uncommitted changes; refusing"; exit 1; fi
+git fetch -q origin; git checkout -q -f "$REF"; git clean -fdq
 git apply "$HERE/header-caps.patch"
 ZIG="$ZIG" cargo build --release
 BIN=$(command -v herdr || echo "$HOME/.local/bin/herdr")
-cp "$BIN" "$BIN.orig-$(date +%Y%m%d)"
+BAK="$BIN.orig-$(date +%Y%m%d-%H%M%S)"
+cp "$BIN" "$BAK"
 cp target/release/herdr "$BIN"
-echo "installed $BIN (old one backed up next to it)."
+echo "installed $BIN (previous binary: $BAK)."
 echo "The sidebar is drawn by the client: detach (prefix+ctrl+q) and run herdr again on every device. No server restart needed."

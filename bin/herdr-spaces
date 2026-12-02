@@ -9,7 +9,7 @@ cwd=${CORRAL_CWD:-$HOME/AI}; [[ -d $cwd ]] || cwd=$HOME
 [[ -f $LIST ]] || { echo "no $LIST (one space name per line)"; exit 0; }
 
 while IFS= read -r name; do
-  name=${name%%#*}; name=$(echo "$name" | xargs)
+  name=${name%%#*}; name=${name#"${name%%[![:space:]]*}"}; name=${name%"${name##*[![:space:]]}"}
   [[ -z $name ]] && continue
   ws=$(herdr workspace list | jq -r --arg n "$name" '.result.workspaces[] | select(.label==$n) | .workspace_id' | head -1)
   if [[ -z $ws ]]; then
