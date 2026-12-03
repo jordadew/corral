@@ -1,13 +1,13 @@
 # corral — todo
 
 ## Current state
-- Branch main · last session 2026-12-03 (cloud mark glyph → Nimbus)
+- Branch main · last session 2026-12-03 (Nimbus resized: 1.4 cells, centred on the mark column)
 
 ## Blocked
 - None
 
 ## Next up
-- [ ] Jordan quits + reopens Terminal so it loads the Nimbus font (then `herdr` to reattach); check a live cloud row
+- [ ] Jordan quits + reopens Terminal so it loads the resized Nimbus (then `herdr` to reattach); check a live cloud row
 - [ ] Once Nimbus is confirmed live: delete ~/AI/_review/font-backups/JetBrainsMonoHerdr-Regular.before-nimbus.ttf
 
 ## Backlog
@@ -16,6 +16,7 @@
 - [x] Cloud-marker variants A–F (d784e9d), G + G2 tinted cloud (6c5cfa0)
 - [x] G2 locked: space-groups cloud mark (cloud token, tinted ☁, pulse), patches/cloud-glyph.py, config rules, README + docs/cloud.gif, losers in docs/removed.md
 - [x] Glyph fix: Nimbus (Font Awesome cloud, 1.7 cells) at U+E1D1, alias U+E1D0; picked from real-Terminal screenshots (artifact "Cloud Glyph Pick"); live font patched; README pictures regenerated (200bb31)
+- [x] Nimbus resized: 1.4 cells, centred on the cell, on the baseline; same centre + ink weight as ❋ in real Terminal (31d3019)
 
 ## Session log
 ### Session — 2026-12-03
@@ -27,3 +28,7 @@
 - Jordan: live ☁ "looks more like a pill". Screenshotted 10 glyphs × 4 fonts in real Terminal.app → options artifact https://claude.ai/artifact/S6jwpksPTDAPdLojL8iPpb; Jordan picked Nimbus, kept his font
 - Applied: cloud-glyph.py draws Nimbus at U+E1D1 (+E1D0 alias), groups.py uses E1D1, live font patched; verified in a fresh Terminal process
 - Next: Jordan restarts Terminal
+
+### Session — 2026-12-03 (glyph-align)
+- Jordan: Nimbus "too large" and off the mark column. Measured real Terminal: 13 px wide, 3 px right of ❋. Five sizes rendered in real Terminal; 1.4× centred matched ❋ (centre, bottom row, ink). Live font patched, verified in a fresh Terminal process.
+- Next: Jordan restarts Terminal.
