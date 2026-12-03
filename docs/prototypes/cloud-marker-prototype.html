@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cloud Worker Marks</title>
+<!-- PROTOTYPE, throwaway. Question: how should the herdr agents sidebar show a worker that runs
+     in the cloud (Claude Code / Codex cloud) vs a local tab? Six variants on one long page.
+     Delete or fold into plugins/space-groups once one is picked. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#141416; --panel:#1c1c1c; --sel:#222031; --rule:#2a2838;
+  --text:#e0def4; --sub:#908caa; --muted:#6e6a86; --hdr:#5a576e;
+  --coral:#d97757; --codex:#e0def4;
+  --blocked:#eb6f92; --ask:#ff8c3a; --working:#f6c177; --done:#9ccfd8;
+  --cloud:#c4a7e7; --cloud-dim:#6f5f87;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Inter",sans-serif}
+main{max-width:980px;margin:0 auto;padding:40px 16px 120px}
+h1{font-size:26px;margin:0 0 6px;letter-spacing:-.01em}
+.lede{color:var(--sub);margin:0 0 28px;max-width:680px}
+.rec{border:1px solid var(--cloud-dim);background:#1d1a26;border-radius:12px;padding:16px 18px;margin:0 0 40px}
+.rec b{color:var(--cloud)}
+h2{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:48px 0 14px;font-weight:600}
+.variant{display:grid;grid-template-columns:330px 1fr;gap:28px;align-items:start;padding:28px 0;border-top:1px solid var(--rule)}
+.variant .key{font:700 12px "JetBrains Mono",monospace;color:var(--cloud);letter-spacing:.08em}
+.variant h3{margin:4px 0 8px;font-size:20px}
+.variant p{margin:0 0 10px;color:#cfcbe6}
+.tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:99px;border:1px solid var(--rule);color:var(--sub);margin:0 6px 6px 0}
+.tag.good{border-color:#2e4a4e;color:var(--done)} .tag.bad{border-color:#4d2a35;color:var(--blocked)}
+.why{font-size:14px;color:var(--sub)}
+.recbadge{display:inline-block;margin-left:8px;font:700 11px "JetBrains Mono",monospace;color:#141416;background:var(--cloud);border-radius:4px;padding:1px 6px;vertical-align:middle}
+
+/* the sidebar, drawn as herdr draws it: 32 cols, JetBrains Mono, Rosé Pine on #1c1c1c */
+.side{background:var(--panel);border-right:1px solid #2b2b2f;border-radius:10px;padding:14px 0 18px;
+  font:13.5px/1.62 "JetBrains Mono",ui-monospace,monospace;width:330px;overflow:hidden;white-space:pre;
+  box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.row{padding:0 14px;height:1.62em}
+.row.sel{background:var(--sel)}
+.h{color:var(--hdr);letter-spacing:.06em}
+.hdrline{display:flex;justify-content:space-between;padding:0 14px;color:var(--hdr);letter-spacing:.06em;margin-bottom:.8em}
+.sep{color:var(--muted)}
+.b{font-weight:700}
+.dim{opacity:.5}
+
+/* mirror-pane mock */
+.entry{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:8px}
+.card{border:1px solid var(--rule);border-radius:12px;padding:16px;background:#18171d}
+.card h4{margin:0 0 6px;font-size:16px}
+.card p{margin:0 0 10px;color:#cfcbe6;font-size:14px}
+.term{background:var(--panel);border-radius:8px;padding:12px 14px;font:12.5px/1.6 "JetBrains Mono",monospace;white-space:pre;overflow-x:auto;color:var(--text)}
+.term .k{color:var(--muted)}
+
+.gl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:-16px 0 8px;color:var(--sub);font-size:14px}
+.gl button{font:13px "JetBrains Mono",monospace;background:#1c1c1c;color:var(--text);border:1px solid var(--rule);border-radius:99px;padding:5px 12px;cursor:pointer}
+.gl button.on{border-color:var(--cloud);color:var(--cloud)}
+.gl span{flex-basis:100%;font-size:13px;color:var(--muted)}
+.variant>div,.card,.entry>*{min-width:0}
+@media (max-width:760px){
+  .variant{grid-template-columns:1fr}
+  .entry{grid-template-columns:1fr}
+  .side{width:100%;max-width:330px}
+}
+</style>
+</head>
+<body>
+<main>
+  <h1>Cloud workers in the herdr sidebar</h1>
+  <p class="lede">Six ways to tell a cloud worker from a local tab in the AGENTS list. Every sidebar holds the same workers: local and cloud, in every state (working spins, <span style="color:var(--done)">✓ done</span>, <span style="color:var(--ask)">? asks you</span>, <span style="color:var(--blocked)">‼ blocked</span>). Each is built only from what herdr can draw: whole cells, one colour each, joined by " · ".</p>
+
+  <div class="rec"><b>Recommendation: A, Cloud mark, on a mirror tab.</b> The mark column is already where you look to see who a worker is, so a lavender ☁ there reads instantly, adds no width and no extra row, and every state sign still works. Losing Claude-vs-Codex on cloud rows is the cost; that's rarely what you're checking. The mirror tab keeps it clickable and closable like any agent for ~10 MB, not ~300 MB.</div>
+
+  <div class="gl">Cloud glyph:
+    <button class="on" data-g="☁">☁ cloud</button>
+    <button data-g="◌">◌ dotted ring</button>
+    <button data-g="◎">◎ target</button>
+    <span>☁ isn't in your JetBrains Mono Herdr font: Terminal borrows it from Apple Symbols, or we add it to the patched font next to the agent logos. ◌ and ◎ are in the font today.</span>
+  </div>
+
+  <h2>What a cloud entry is</h2>
+  <div class="entry">
+    <div class="card">
+      <h4>Mirror tab <span class="recbadge">A–E</span></h4>
+      <p>A tiny local tab (no claude, just a status script) that polls the cloud session and reports its state to herdr. It sits in the sidebar like any agent: focus it, close it, it spins and turns ✓/?.</p>
+      <div class="term"><span style="color:var(--cloud)">☁ cloud-spawn</span>  <span class="k">Claude Code cloud</span>
+<span class="k">repo   </span>jordadew/shikigami-core
+<span class="k">state  </span><span style="color:var(--working)">working</span> 6m
+<span class="k">last   </span>Now wiring routing into bin/agents…
+<span class="k">open   </span>claude.ai/code/session_01H…  <span class="k">(o)</span>
+<span class="k">here   </span>12 MB · runs on Anthropic
+<span class="k">q closes the mirror; the cloud run keeps going</span></div>
+    </div>
+    <div class="card">
+      <h4>Sidebar-only <span class="recbadge">F</span></h4>
+      <p>No pane at all. herdr only draws rows for real panes, so the plugin can't add a cloud row of its own. It can only write into an existing row, for example a count on the space header.</p>
+      <div class="term"><span class="k">Shikigami</span> <span class="sep">·</span> <span style="color:var(--cloud)">☁ 2</span>
+  <span style="color:var(--coral)">❋</span> <span class="sep">·</span> <span style="color:var(--working)" class="b">answer-hotkey</span>
+<span class="k">nothing to click; names live in Telegram / Carn</span></div>
+    </div>
+  </div>
+
+  <h2>Variants</h2>
+  <div id="variants"></div>
+</main>
+
+<script>
+const C = getComputedStyle(document.documentElement);
+const v = n => C.getPropertyValue('--'+n).trim();
+const SPIN = {claude:["✢","✳","✶","✻","✽","✻","✶","✳"], codex:["❀","✢","✳","✶","✻","✽","✻","✶","✳"]};
+const MARK = {claude:"❋", codex:"❀"};
+const SIGN = {blocked:"‼ ", ask:"? ", working:"", done:"✓ ", idle:""};
+const STATE_C = {blocked:"blocked", ask:"ask", working:"working", done:"done", idle:"text"};
+const KIND_C = {claude:"coral", codex:"codex"};
+const PULSE = ["cloud","cloud","cloud","cloud-dim","cloud-dim","cloud-dim"];
+
+// same workers in every variant
+const SPACES = [
+  {name:"Cueue", agents:[
+    {t:"tiktok-background-sync", k:"claude", s:"ask"},
+    {t:"refs-import", k:"codex", s:"working", cloud:true}]},
+  {name:"Quart", agents:[
+    {t:"retro-call-desktop", k:"claude", s:"working"},
+    {t:"compass-ai-creator", k:"claude", s:"done", cloud:true},
+    {t:"habit-streak-fix", k:"codex", s:"ask", cloud:true}]},
+  {name:"AI", agents:[
+    {t:"voice-engine", k:"claude", s:"blocked"},
+    {t:"cloud-badge", k:"claude", s:"working", sel:true}]},
+  {name:"Shikigami", agents:[
+    {t:"answer-hotkey", k:"claude", s:"done"},
+    {t:"cloud-spawn", k:"claude", s:"working", cloud:true},
+    {t:"relay-tests", k:"codex", s:"idle", cloud:true}]},
+];
+
+let CG = "☁";
+const COLS = 31; // usable cols in a 32-wide sidebar
+const cell = (text, color, bold=true) => ({text, color, bold});
+const fit = (s, room) => s.length > room ? s.slice(0, Math.max(1, room-1)) + "…" : s;
+
+function mark(a, f, colorOverride){
+  const ch = a.s === "working" ? (SPIN[a.k][f % SPIN[a.k].length]) : MARK[a.k];
+  return cell(ch, colorOverride || KIND_C[a.k], false);
+}
+function title(a, prefix="", lead=""){
+  return cell(lead + SIGN[a.s] + prefix + a.t, STATE_C[a.s], a.s !== "idle");
+}
+function cloudMark(a, f){
+  return cell(CG, a.s === "working" ? PULSE[f % PULSE.length] : "cloud", false);
+}
+
+// each variant returns rows: {cells:[...], sel, kind:'hdr'|'gap'|'row', lead}
+const VARIANTS = [
+ {key:"A", name:"Cloud mark", rec:true,
+  idea:"The agent mark becomes a lavender ☁ on cloud rows; it pulses bright/dim while working instead of spinning.",
+  good:["glance-able","no width cost","no new rows"], bad:["hides Claude vs Codex on cloud rows","☁ comes from a fallback font: check alignment"],
+  how:"Mirror tab. space-groups: cloud panes get mark ☁ + a 5×ZWSP tag; one new rule colours it --cloud. Pulse = alternate tag lengths per frame.",
+  rows:f => grouped((a)=> a.cloud ? [cloudMark(a,f), title(a)] : [mark(a,f), title(a)])},
+
+ {key:"B", name:"Lavender agent",
+  idea:"Keep each agent's own mark and spinner, but draw it lavender when it runs in the cloud.",
+  good:["keeps Claude vs Codex shape","spinner unchanged","no width cost"], bad:["colour-only: subtle on a quick glance","lavender sits close to Codex white"],
+  how:"Mirror tab. Same tag trick as A; no new glyph.",
+  rows:f => grouped((a)=> [mark(a,f, a.cloud ? "cloud" : null), title(a)])},
+
+ {key:"C", name:"Trailing cloud",
+  idea:"Rows stay exactly as today; cloud rows get one extra lavender ☁ cell at the end.",
+  good:["nothing about local rows changes","agent mark kept"], bad:["eats 4 of 32 cols: long titles truncate","marker sits far from where the eye starts"],
+  how:"Mirror tab. New $cloud token as a last cell; empty on local panes so it collapses.",
+  rows:f => grouped((a)=> a.cloud ? [mark(a,f), title(a), cell(CG,"cloud",false)] : [mark(a,f), title(a)], true)},
+
+ {key:"D", name:"Cloud shelf",
+  idea:"Inside each space, cloud workers sit under a dim ☁ cloud sub-header after the local ones.",
+  good:["groups by where it runs, keeps project grouping","no per-row glyph needed"], bad:["one extra row per space with cloud workers","tall sidebar on the iPad"],
+  how:"Mirror tab, spawned after locals so it sorts last. New $shelf token row on a space's first cloud pane.",
+  rows:f => grouped((a)=> [mark(a,f), title(a)], false, true)},
+
+ {key:"E", name:"Cloud space",
+  idea:"All cloud workers live in one ☁ Cloud space; the title carries the project.",
+  good:["zero new marks: the header says it","one place to see all cloud runs"], bad:["breaks 'everything for Quart under Quart'","project prefix costs title width"],
+  how:"Mirror tabs created in a herdr space named Cloud (added to spaces.txt). No plugin change except a lavender header rule.",
+  rows:f => cloudSpace(f)},
+
+ {key:"F", name:"Header count",
+  idea:"No pane at all: the space header shows how many cloud runs it has, with their states.",
+  good:["zero RAM, zero tabs","no change to rows"], bad:["no names, can't focus or close one","needs Telegram/Carn to see which run"],
+  how:"Sidebar-only. $group becomes 'Shikigami · ☁ ✶1 ?1'; one cell, one colour, so states can't each have their own colour.",
+  rows:f => headerCount(f)},
+];
+
+function grouped(rowFn, trailing=false, shelf=false){
+  const out = [];
+  SPACES.forEach((sp, si) => {
+    out.push({kind:"hdr", cells:[cell(sp.name, "sub", false)]});
+    const locals = sp.agents.filter(a=>!a.cloud), clouds = sp.agents.filter(a=>a.cloud);
+    const list = shelf ? locals : sp.agents;
+    list.forEach(a => out.push({kind:"row", sel:a.sel, cells:rowFn(a)}));
+    if (shelf && clouds.length){
+      out.push({kind:"row", cells:[cell(CG+" cloud","cloud-dim",false)]});
+      clouds.forEach(a => out.push({kind:"row", sel:a.sel, cells:rowFn(a)}));
+    }
+    if (si < SPACES.length-1) out.push({kind:"gap"});
+  });
+  return out;
+}
+function cloudSpace(f){
+  const out = [];
+  const short = {Cueue:"cueue", Quart:"quart", AI:"ai", Shikigami:"shiki"};
+  SPACES.forEach(sp => {
+    const locals = sp.agents.filter(a=>!a.cloud);
+    if (!locals.length) return;
+    out.push({kind:"hdr", cells:[cell(sp.name,"sub",false)]});
+    locals.forEach(a => out.push({kind:"row", sel:a.sel, cells:[mark(a,f), title(a)]}));
+    out.push({kind:"gap"});
+  });
+  out.push({kind:"hdr", cells:[cell(CG+" Cloud","cloud",false)]});
+  SPACES.forEach(sp => sp.agents.filter(a=>a.cloud).forEach(a =>
+    out.push({kind:"row", cells:[mark(a,f), title(a, short[sp.name]+"/")]})));
+  return out;
+}
+function headerCount(f){
+  const out = [];
+  const sym = {working:"✶", done:"✓", ask:"?", idle:"·", blocked:"‼"};
+  SPACES.forEach((sp, si) => {
+    const clouds = sp.agents.filter(a=>a.cloud);
+    const locals = sp.agents.filter(a=>!a.cloud);
+    const counts = {};
+    clouds.forEach(a => counts[a.s] = (counts[a.s]||0)+1);
+    const summary = Object.entries(counts).map(([s,n]) => sym[s]+n).join(" ");
+    const cells = [cell(sp.name,"sub",false)];
+    if (clouds.length) cells.push(cell(CG+" "+summary, "cloud", false));
+    out.push({kind:"hdr", cells});
+    locals.forEach(a => out.push({kind:"row", sel:a.sel, cells:[mark(a,f), title(a)]}));
+    if (si < SPACES.length-1) out.push({kind:"gap"});
+  });
+  return out;
+}
+
+function esc(s){return s.replace(/[&<>]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]))}
+function renderRows(rows){
+  return rows.map(r => {
+    if (r.kind === "gap") return `<div class="row"> </div>`;
+    const lead = r.kind === "hdr" ? "" : "  ";
+    let used = lead.length;
+    const parts = r.cells.map((c, i) => {
+      const sep = i ? `<span class="sep"> · </span>` : "";
+      if (i) used += 3;
+      // the title cell (index 1 on rows) absorbs truncation
+      let text = c.text;
+      const restLen = r.cells.slice(i+1).reduce((n,x)=>n+x.text.length+3, 0);
+      if (r.kind === "row" && i === 1) text = fit(text, COLS - used - restLen);
+      used += text.length;
+      return sep + `<span class="${c.bold?'b':''}" style="color:${v(c.color)}">${esc(text)}</span>`;
+    }).join("");
+    return `<div class="row${r.sel?' sel':''}">${lead}${parts}</div>`;
+  }).join("");
+}
+
+const host = document.getElementById("variants");
+VARIANTS.forEach(V => {
+  const el = document.createElement("section");
+  el.className = "variant";
+  el.innerHTML = `
+    <div class="side" data-v="${V.key}"></div>
+    <div>
+      <div class="key">VARIANT ${V.key}${V.rec?'<span class="recbadge">RECOMMENDED</span>':''}</div>
+      <h3>${V.name}</h3>
+      <p>${V.idea}</p>
+      <div>${V.good.map(g=>`<span class="tag good">+ ${g}</span>`).join("")}${V.bad.map(b=>`<span class="tag bad">− ${b}</span>`).join("")}</div>
+      <p class="why">${V.how}</p>
+    </div>`;
+  host.appendChild(el);
+});
+
+let frame = 0;
+function draw(){
+  VARIANTS.forEach(V => {
+    const side = host.querySelector(`.side[data-v="${V.key}"]`);
+    side.innerHTML = `<div class="hdrline"><span>AGENTS</span><span>GROUPED</span></div>` + renderRows(V.rows(frame));
+  });
+  frame++;
+}
+document.querySelectorAll('.gl button').forEach(b => b.onclick = () => {
+  CG = b.dataset.g; document.querySelectorAll('.gl button').forEach(x => x.classList.toggle('on', x === b)); draw();
+});
+draw();
+setInterval(draw, 160);
+</script>
+</body>
+</html>
