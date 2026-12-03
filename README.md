@@ -49,7 +49,7 @@ herdr pane report-metadata <pane> --source cloud --token cloud=1
 herdr pane report-agent <pane> --source cloud --agent claude --state working   # idle when it finishes
 ```
 
-Its row stays in its space; the mark becomes a ☁ in the agent's colour (coral Claude, white Codex) that pulses while working. The plain ☁ comes from a fallback font and draws as a small hump; `patches/cloud-glyph.py` adds Nimbus to your terminal font (U+E1D1): Font Awesome's cloud drawn 1.7 cells wide, overhanging the space after the mark so its bumps survive at 12 pt. Then `groups.py --cloud font` and restart the terminal (Terminal.app caches a font it is using).
+Its row stays in its space; the mark becomes a ☁ in the agent's colour (coral Claude, white Codex) that pulses while working. The plain ☁ comes from a fallback font and draws as a small hump; `patches/cloud-glyph.py` adds Nimbus to your terminal font (U+E1D1): Font Awesome's cloud, 1.4 cells wide and centred on the mark's cell, so it lines up with the ❋ marks at the same weight and its bumps survive at 12 pt. Then `groups.py --cloud font` and restart the terminal (Terminal.app caches a font it is using).
 
 <img src="docs/cloud.gif" width="320" alt="Website and API spaces: local Claude rows with their mark, cloud rows with a coral or white cloud that pulses while working, done and ? states as usual">
 

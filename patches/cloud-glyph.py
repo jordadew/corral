@@ -5,9 +5,12 @@
     /tmp/ft/bin/python patches/cloud-glyph.py IN.ttf [OUT.ttf]    # OUT defaults to IN (backup IN.bak)
 
 The mark is "Nimbus" (picked 03-12 from real Terminal screenshots, docs/prototypes/cloud-marker-prototype.html):
-Font Awesome's cloud drawn 1.7x a cell wide. At 12 pt on a 1x screen a cell is ~8 px, and every cloud that
-fits one cell (the fallback ☁, Nerd Font clouds, the first corral glyph) blurs into a pill. Nimbus overhangs
-into the space after the mark, as an emoji does, so its three bumps survive; the text column doesn't move.
+Font Awesome's cloud drawn 1.4 cells wide, centred on its cell and standing on the baseline, so it sits on
+the same column as the ❋ / ✦ agent marks with the same ink weight (measured in real Terminal.app, 12 pt, 1x:
+❋ is 7 px, Nimbus 11 px wide, both centred on px 24 of the row and ending on the same pixel row). At ~8 px
+every one-cell cloud (the fallback ☁, Nerd Font clouds, the first corral glyph) blurs into a pill, so it
+overhangs ~0.2 cell each side, as the ❋ marks do. The first Nimbus (1.7 cells, left-aligned) was too large
+and sat 3 px right of the column (03-12).
 Made for JetBrains Mono Herdr (herdr-radar's patched JetBrains Mono); works on any TrueType monospace font.
 Then: `groups.py --cloud font` and re-register the font (see README).
 
@@ -28,7 +31,9 @@ NAME = "corral.cloud"
 CLOUD = ("M0 285Q0 329 26 363Q50 398 90 412V420Q90 482 134 526Q178 570 240 570Q282 570 316 550Q352 529 370 495"
          "Q394 510 420 510Q458 510 484 484Q510 458 510 420Q510 405 504 388Q546 380 572 346Q600 313 600 270"
          "Q600 221 564 185Q530 150 480 150H136Q80 150 40 190Q0 229 0 285Z")
-K, LEFT, CY = 1.7, 40, 360  # grow K x about the vertical centre CY, left edge at LEFT: overhangs ~0.8 cell right
+# Scale K about the outline's centre (300, 360), then move that centre to (300, CY): centred on the cell,
+# bottom on the baseline (y -4..584), like the marks beside it.
+K, CY = 1.4, 290
 
 
 def main(src, dst):
@@ -36,7 +41,7 @@ def main(src, dst):
     adv = font["hmtx"]["M"][0] if "M" in font.getGlyphOrder() else font["hhea"].advanceWidthMax
     sx, sy = adv / 600, font["head"].unitsPerEm / 1000
     pen = TTGlyphPen(None)
-    parse_path(CLOUD, TransformPen(pen, (K * sx, 0, 0, K * sy, LEFT * sx, (CY - CY * K) * sy)))
+    parse_path(CLOUD, TransformPen(pen, (K * sx, 0, 0, K * sy, (300 - 300 * K) * sx, (CY - 360 * K) * sy)))
     glyph = pen.glyph()
     if NAME not in font.getGlyphOrder():
         font.setGlyphOrder(font.getGlyphOrder() + [NAME])

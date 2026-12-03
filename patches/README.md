@@ -16,7 +16,7 @@ ZIG=/path/to/zig-0.16.0/zig ./build.sh
 
 # Cloud glyph
 
-`cloud-glyph.py` adds Nimbus, a 1.7-cell-wide cloud, at U+E1D1 (alias U+E1D0, the first glyph) to a TrueType font,
+`cloud-glyph.py` adds Nimbus, a 1.4-cell-wide cloud centred on its cell, at U+E1D1 (alias U+E1D0, the first glyph) to a TrueType font,
 for the cloud-worker mark: at 12 pt any one-cell cloud, the fallback ☁ included, blurs into a pill. Made for JetBrains Mono Herdr; any monospace TTF works.
 
 ```bash
