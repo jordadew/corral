@@ -4,10 +4,10 @@
 - Branch main · last session 2026-12-03 (cloud mark G2 locked + built)
 
 ## Blocked
-- Live check of a real Hoist mirror tab: waits on Jordan applying shikigami-core docs/patches/2026-12-03-hoist-mirror.diff
+- None
 
 ## Next up
-- [ ] After the patch: spawn one real hoisted worker, screenshot its ☁ row in the live sidebar
+- [ ] Jordan relaunches Terminal so it loads the patched font; then screenshot a live ☁ row (next hoisted worker)
 
 ## Backlog
 
@@ -18,4 +18,5 @@
 ## Session log
 ### Session — 2026-12-03
 - G2 picked by Jordan; built in plugin + font; rendered from a real herdr (docs/shots/make.py cloud)
-- Hoist side: mirror tab patch (shikigami-core bin/hoist_mirror.py), not yet applied
+- Hoist side: mirror tab applied (shikigami-core 5f12f8d); real hoisted worker went pulsing → ✓ done in the live sidebar
+- Live Terminal still draws the old font (missing-glyph box) until relaunched
