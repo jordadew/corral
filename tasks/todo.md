@@ -1,7 +1,7 @@
 # corral — todo
 
 ## Current state
-- Branch main · last session 2026-12-03 (Nimbus resized: 1.4 cells, centred on the mark column)
+- Branch main · last session 2026-12-03 (? needs-you colour options page; pick Indigo #7f7cff)
 
 ## Blocked
 - None
@@ -9,6 +9,8 @@
 ## Next up
 - [ ] Jordan quits + reopens Terminal so it loads the resized Nimbus (then `herdr` to reattach); check a live cloud row
 - [ ] Once Nimbus is confirmed live: delete ~/AI/_review/font-backups/JetBrainsMonoHerdr-Regular.before-nimbus.ttf
+
+- [ ] Jordan picks the ? colour on docs/prototypes/ask-colour-prototype.html (my pick Indigo #7f7cff); then swap $t_ask in config/config.toml + comments in groups.py; tell asks-prompt worker the hex
 
 ## Backlog
 
@@ -32,3 +34,8 @@
 ### Session — 2026-12-03 (glyph-align)
 - Jordan: Nimbus "too large" and off the mark column. Measured real Terminal: 13 px wide, 3 px right of ❋. Five sizes rendered in real Terminal; 1.4× centred matched ❋ (centre, bottom row, ink). Live font patched, verified in a fresh Terminal process.
 - Next: Jordan restarts Terminal.
+
+### Session — 2026-12-03 (ask colour)
+- Built docs/prototypes/ask-colour-prototype.html: today + 7 candidates, each a live-looking sidebar, normal + deuteranopia, OKLab distances to neighbours (712ce8a)
+- Found: live cloud mark is agent-coloured, not lavender, so purple doesn't clash; pale lilac clashes with done/idle
+- Next: Jordan picks; live plugin untouched
