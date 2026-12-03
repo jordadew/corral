@@ -12,7 +12,7 @@ A worker can run this too, so agents can spawn and steer other agents.
 Workers start in --cwd, else $CORRAL_CWD, else ~/AI if it exists, else here.
 The space is created if it doesn't exist (default: the caller's space, else "Workers").
 Each prompt gets a short footer asking the worker to end with a STATUS line; the space-groups
-plugin shows `STATUS: needs-you: …` as an orange "?" in the sidebar.
+plugin shows `STATUS: needs-you: …` as an indigo "?" in the sidebar.
 Agent flags: CORRAL_CLAUDE_ARGS / CORRAL_CODEX_ARGS (shell-quoted), defaults below.
 CORRAL_SPAWN_VIA (shell-quoted command): hand spawns to another launcher instead, e.g. one that runs workers in the
 cloud; it gets `<project> --kind K [--name N]` (project = the cwd's folder name) and the prompt on stdin.

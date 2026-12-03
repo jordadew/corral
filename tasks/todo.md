@@ -1,7 +1,7 @@
 # corral — todo
 
 ## Current state
-- Branch main · last session 2026-12-03 (? needs-you colour options page; pick Indigo #7f7cff)
+- Branch main · last session 2026-12-03 (? needs-you colour locked: Indigo #7f7cff, live)
 
 ## Blocked
 - None
@@ -10,11 +10,11 @@
 - [ ] Jordan quits + reopens Terminal so it loads the resized Nimbus (then `herdr` to reattach); check a live cloud row
 - [ ] Once Nimbus is confirmed live: delete ~/AI/_review/font-backups/JetBrainsMonoHerdr-Regular.before-nimbus.ttf
 
-- [ ] Jordan picks the ? colour on docs/prototypes/ask-colour-prototype.html (my pick Indigo #7f7cff); then swap $t_ask in config/config.toml + comments in groups.py; tell asks-prompt worker the hex
 
 ## Backlog
 
 ## Completed
+- [x] ? (ask) colour: Indigo #7f7cff locked, live config reloaded, README pictures redone
 - [x] Cloud-marker variants A–F (d784e9d), G + G2 tinted cloud (6c5cfa0)
 - [x] G2 locked: space-groups cloud mark (cloud token, tinted ☁, pulse), patches/cloud-glyph.py, config rules, README + docs/cloud.gif, losers in docs/removed.md
 - [x] Glyph fix: Nimbus (Font Awesome cloud, 1.7 cells) at U+E1D1, alias U+E1D0; picked from real-Terminal screenshots (artifact "Cloud Glyph Pick"); live font patched; README pictures regenerated (200bb31)
@@ -39,3 +39,4 @@
 - Built docs/prototypes/ask-colour-prototype.html: today + 7 candidates, each a live-looking sidebar, normal + deuteranopia, OKLab distances to neighbours (712ce8a)
 - Found: live cloud mark is agent-coloured, not lavender, so purple doesn't clash; pale lilac clashes with done/idle
 - Next: Jordan picks; live plugin untouched
+- Jordan locked Indigo #7f7cff: repo + live config ($t_ask), herdr reloaded, README text + states/ask/cloud pictures regenerated, sidebar.png recoloured

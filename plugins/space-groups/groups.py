@@ -57,7 +57,7 @@ def workspace_labels():
 
 # Title prefix per state; the title's colour carries the state too (config).
 # "ask" (02-12) is ours, not herdr's: a done/idle agent whose last reply asks Jordan
-# something (a question, or a Shikigami worker's `STATUS: needs-you`). Orange "?",
+# something (a question, or a Shikigami worker's `STATUS: needs-you`). Indigo "?" (03-12; was orange),
 # beside herdr's red "‼" blocked (permission prompt). Clears when the agent works again.
 STATES = {"blocked": "‼ ", "ask": "? ", "working": "", "done": "✓ ", "idle": "", "unknown": ""}
 # One mark per agent kind, coloured per kind by value rules in config.toml.

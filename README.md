@@ -4,7 +4,7 @@ My full [herdr](https://github.com/herdrdev/herdr) setup for running many Claude
 agents grouped by space, animated marks while they work, a colour and a sign for each state, ALL CAPS sidebar headers,
 keys that never close a space by accident, and a CLI that lets any tab (including an agent) start more agent tabs.
 
-<img src="docs/sidebar.png" width="320" alt="Agents sidebar: tabs grouped under Website and API; ‼ blocked in red, ? waiting on an answer in orange, working in gold with a spinning mark, ✓ done in teal">
+<img src="docs/sidebar.png" width="320" alt="Agents sidebar: tabs grouped under Website and API; ‼ blocked in red, ? waiting on an answer in indigo, working in gold with a spinning mark, ✓ done in teal">
 
 ## What you get
 
@@ -12,8 +12,8 @@ keys that never close a space by accident, and a CLI that lets any tab (includin
 |---|---|---|
 | **Space groups** | Agents sidebar grouped by space: a header per space, a blank row between groups | `plugins/space-groups` |
 | **Agent marks + spinners** | Each agent gets its own mark and colour (Claude ❋ coral, Codex ❀ white, Gemini ✦ blue). While working it animates: Claude cycles Claude Code's own ✢✳✶✻✽ shapes, Codex the same with its ❀, others a braille spinner | same plugin |
-| **State colours** | `‼` red = blocked (permission prompt) · `?` orange = waiting for your answer · gold = working · `✓` teal = done | plugin + `config/config.toml` |
-| **Ask state** | A finished agent whose last reply asks you something (ends with a question, or `STATUS: needs-you: …`) turns orange `?`, and clears once you answer. Claude is read from its transcript, others from the screen | plugin |
+| **State colours** | `‼` red = blocked (permission prompt) · `?` indigo = waiting for your answer · gold = working · `✓` teal = done | plugin + `config/config.toml` |
+| **Ask state** | A finished agent whose last reply asks you something (ends with a question, or `STATUS: needs-you: …`) turns indigo `?`, and clears once you answer. Claude is read from its transcript, others from the screen | plugin |
 | **Cloud workers** | A pane tagged `cloud` (a local mirror tab for an agent running in the cloud) shows a ☁ in its agent's colour instead of the mark, pulsing while it works; state signs as usual | plugin + `patches/cloud-glyph.py` |
 | **ALL CAPS headers** | SPACES / AGENTS / GROUPED / + NEW / MENU | `patches/` (patched build) |
 | **Workers** | `herdr-worker spawn` starts Claude/Codex in its own tab with a brief (Claude asks for permissions as usual; set `CORRAL_CLAUDE_ARGS="--permission-mode auto"` for unattended workers), plus `list`, `read`, `tell`, `stop`. Agents can call it, so workers start workers. `CORRAL_SPAWN_VIA` hands spawns to another launcher (e.g. one that runs workers in the cloud); `spawn --local` keeps a tab | `bin/herdr-worker`, `skills/herdr-worker` |
@@ -36,11 +36,11 @@ All pictures are rendered from a real herdr with this repo's config and plugin c
 
 **States.** A sign and a colour for each, so the tab that needs you stands out.
 
-<img src="docs/states.png" width="320" alt="‼ needs-permission in red, ? asks-you-something in orange, working in gold, ✓ finished in teal, idle in white">
+<img src="docs/states.png" width="320" alt="‼ needs-permission in red, ? asks-you-something in indigo, working in gold, ✓ finished in teal, idle in white">
 
-**Ask state.** When an agent ends its turn with a question for you, its tab turns orange `?`. Answer it and the `?` goes away.
+**Ask state.** When an agent ends its turn with a question for you, its tab turns indigo `?`. Answer it and the `?` goes away.
 
-<img src="docs/ask.gif" width="320" alt="A tab goes from working to orange ? when the agent asks a question, back to working when answered, then ✓ done">
+<img src="docs/ask.gif" width="320" alt="A tab goes from working to indigo ? when the agent asks a question, back to working when answered, then ✓ done">
 
 **Cloud workers.** An agent running in the cloud (Claude Code on the web, Codex cloud) has no local process, so give it a small mirror tab that reports its state and tags the pane:
 

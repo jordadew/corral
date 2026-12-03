@@ -129,8 +129,8 @@ rows = [
       { contains = "\u200b\u200b\u200b", fg = "#e0def4" },
       { contains = "\u200b\u200b", fg = "#d97757" }] },
    { token = "$t_blocked", fg = "#eb6f92", bold = true },
-   # "? " waiting on Jordan's answer (02-12): space-groups "ask" state, orange
-   { token = "$t_ask", fg = "#ff8c3a", bold = true },
+   # "? " waiting on Jordan's answer (02-12): space-groups "ask" state, indigo (03-12: orange blurred with gold working)
+   { token = "$t_ask", fg = "#7f7cff", bold = true },
    { token = "$t_working", fg = "#f6c177", bold = true },
    { token = "$t_done", fg = "#9ccfd8", bold = true },
    { token = "$t_idle", fg = "#e0def4" },

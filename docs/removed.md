@@ -11,3 +11,9 @@
 - Why: Jordan shortlisted Orange (today), Orchid, Fuchsia, Indigo, side by side; doesn't need the colour-blind view.
 - Last at: 712ce8a
 - Restore: `git show 712ce8a:docs/prototypes/ask-colour-prototype.html > docs/prototypes/ask-colour-prototype.html`
+
+## 2026-12-03 — ask-colour shortlist losers: Orange, Orchid, Fuchsia
+- What: the three non-picked sidebars on `docs/prototypes/ask-colour-prototype.html` (Orange was the live colour).
+- Why: Jordan locked Indigo `#7f7cff`; now live in `config/config.toml` `$t_ask`.
+- Last at: 654eaa6
+- Restore: `git show 654eaa6:docs/prototypes/ask-colour-prototype.html > docs/prototypes/ask-colour-prototype.html`
