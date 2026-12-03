@@ -7,8 +7,9 @@
 Each scene starts its own `herdr --session corral-shots` in a pseudo-terminal, using this repo's
 config/config.toml and the space-groups plugin code, fakes agents with `pane report-agent`, captures
 the screen with pyte and draws it with Pillow. Nothing touches your running herdr session.
-Scenes: groups spinners states ask caps workers keepspace (default: all).
-Fonts: JetBrains Mono (any build) for text, Zapf Dingbats for the agent marks (macOS).
+Scenes: groups spinners states ask caps workers keepspace cloud (default: all).
+Fonts: JetBrains Mono (any build) for text, Zapf Dingbats for the agent marks (macOS); the cloud scene
+needs the cloud glyph in the text font (patches/cloud-glyph.py).
 """
 import fcntl, json, os, pty, select, signal, struct, subprocess, sys, tempfile, termios, time
 
@@ -78,6 +79,7 @@ class Herdr:
         self.cenv = dict(self.env, HERDR_SOCKET_PATH=self.sock)
         self.frame = 0
         self.ask = set()
+        self.cloud_glyph = "font"
 
     def cli(self, *args, env=None):
         return subprocess.run(["herdr", *args], capture_output=True, text=True, env=env or self.cenv).stdout
@@ -133,12 +135,17 @@ class Herdr:
         else:
             self.cli("pane", "report-agent", "--source", "shots", "--agent", kind, "--state", state, pane)
 
+    def cloud(self, pane):
+        """Mark a pane as a cloud worker's mirror, as Hoist's mirror tab does."""
+        self.cli("pane", "report-metadata", "--source", "shots", "--token", "cloud=1", pane)
+
     def paint(self, settle=0.6):
         """Write space-groups tokens for the current frame (what the plugin daemon does), then redraw."""
         self.pump(0.2)
         agents = groups.call("agent.list", {})["agents"]
         tabs = {t["tab_id"]: t.get("label") or "" for t in groups.call("tab.list", {})["tabs"]}
-        want = groups.desired(agents, groups.workspace_labels(), tabs, "split", "text", self.frame, "on", self.ask)
+        want = groups.desired(agents, groups.workspace_labels(), tabs, "split", "text", self.frame, "on", self.ask,
+                              self.cloud_glyph)
         for pane, tokens in want.items():
             groups.call("pane.report_metadata", {"pane_id": pane, "source": groups.SOURCE, "tokens": tokens})
         ws = groups.call("workspace.list", {})["workspaces"][0]["workspace_id"]
@@ -364,6 +371,32 @@ def scene_keepspace():
         h.close()
 
 
+def scene_cloud():
+    h = Herdr(rows=34)
+    try:
+        web = h.first_space("Website")
+        api = h.space("API")
+        rows = [(web, "hero-redesign", "working", "claude", False), (web, "seo-audit", "working", "codex", True),
+                (web, "fix-nav-bug", "done", "claude", True), (api, "rate-limits", "ask", "claude", False),
+                (api, "write-tests", "ask", "codex", True), (api, "load-test", "working", "claude", True)]
+        first = set()
+        for ws, name, st, kind, cloud in rows:
+            p = h.tab(ws, name, ws not in first)
+            first.add(ws)
+            h.state(p, st, kind)
+            if cloud:
+                h.cloud(p)
+        frames = []
+        for f in range(24):
+            h.frame = f
+            h.paint(settle=0.35)
+            frames.append((trim_rows(sidebar(h)), None))
+        frames[0][0].save(os.path.join(OUT, "cloud.png"))
+        save_gif(frames, "cloud.gif", int(groups.FRAME_SEC * 1000))
+    finally:
+        h.close()
+
+
 BANNER_WORD = [
     " ██████╗ ██████╗ ██████╗ ██████╗  █████╗ ██╗     ",
     "██╔════╝██╔═══██╗██╔══██╗██╔══██╗██╔══██╗██║     ",
@@ -427,7 +460,8 @@ def scene_banner():
 
 
 SCENES = {"banner": scene_banner, "groups": scene_groups, "spinners": scene_spinners, "states": scene_states,
-          "ask": scene_ask, "caps": scene_caps, "workers": scene_workers, "keepspace": scene_keepspace}
+          "ask": scene_ask, "caps": scene_caps, "workers": scene_workers, "keepspace": scene_keepspace,
+          "cloud": scene_cloud}
 
 if __name__ == "__main__":
     for name in sys.argv[1:] or SCENES:

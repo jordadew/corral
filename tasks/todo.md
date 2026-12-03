@@ -1,21 +1,21 @@
 # corral — todo
 
 ## Current state
-- Branch main · last session 2026-12-03 (cloud-marker G/G2 added)
+- Branch main · last session 2026-12-03 (cloud mark G2 locked + built)
 
 ## Blocked
-- Cloud worker mark: waiting on Jordan's pick (D cloud shelf vs G2 tinted cloud) on docs/prototypes/cloud-marker-prototype.html
+- Live check of a real Hoist mirror tab: waits on Jordan applying shikigami-core docs/patches/2026-12-03-hoist-mirror.diff
 
 ## Next up
-- [ ] Build the picked cloud mark in plugins/space-groups (handoff 2026-12-03-1235-tinted-cloud-mark)
-- [ ] If G2: add a full-cell cloud glyph to the patched font (patches/build.sh)
+- [ ] After the patch: spawn one real hoisted worker, screenshot its ☁ row in the live sidebar
 
 ## Backlog
 
 ## Completed
-- [x] Cloud-marker variants A–F (d784e9d), G + G2 tinted cloud + D vs G2 compare (6c5cfa0)
+- [x] Cloud-marker variants A–F (d784e9d), G + G2 tinted cloud (6c5cfa0)
+- [x] G2 locked: space-groups cloud mark (cloud token, tinted ☁, pulse), patches/cloud-glyph.py (U+E1D0), config rules, README + docs/cloud.gif, losers in docs/removed.md
 
 ## Session log
 ### Session — 2026-12-03
-- Added G (agent-coloured ☁) and G2 (same, full-size glyph); D vs G2 compare at top; G2 recommended
-- Next: Jordan picks D or G2, then build it in space-groups
+- G2 picked by Jordan; built in plugin + font; rendered from a real herdr (docs/shots/make.py cloud)
+- Hoist side: mirror tab patch (shikigami-core bin/hoist_mirror.py), not yet applied

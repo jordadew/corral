@@ -122,6 +122,9 @@ rows = [
   [{ token = "$group", fg = "#908caa", bold = true, dim = false }],
   [{ token = "$mark", fg = "#908caa", rules = [
       # agent colour by zero-width tag length (space-groups TAGS), longest first
+      # 6/5 = dim Codex/Claude: a working cloud worker's ☁ pulses between them and its own colour (03-12)
+      { contains = "\u200b\u200b\u200b\u200b\u200b\u200b", fg = "#77738f" },
+      { contains = "\u200b\u200b\u200b\u200b\u200b", fg = "#7d4a3a" },
       { contains = "\u200b\u200b\u200b\u200b", fg = "#4285f4" },
       { contains = "\u200b\u200b\u200b", fg = "#e0def4" },
       { contains = "\u200b\u200b", fg = "#d97757" }] },

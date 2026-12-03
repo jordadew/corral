@@ -13,3 +13,17 @@ ZIG=/path/to/zig-0.16.0/zig ./build.sh
 - The sidebar is client-rendered: after swapping the binary, detach (`prefix+ctrl+q`) and run `herdr` again on every
   device. Client and server speak the same protocol, so the server keeps running and no tab dies.
 - `herdr update` undoes it: re-run `build.sh` (set `REF=` to the new version's tag and fix any conflict).
+
+# Cloud glyph
+
+`cloud-glyph.py` adds a full-cell cloud at U+E1D0 to a TrueType font, for the cloud-worker mark (the fallback ☁ is
+a small low hump). Made for JetBrains Mono Herdr; any monospace TTF works.
+
+```bash
+python3 -m venv /tmp/ft && /tmp/ft/bin/pip install fonttools
+/tmp/ft/bin/python cloud-glyph.py ~/Library/Fonts/YourFont.ttf     # keeps YourFont.ttf.bak beside it: move it out of Fonts
+python3 ../plugins/space-groups/groups.py --cloud font
+```
+
+macOS may not pick up the changed file until it's re-registered (CoreText `CTFontManagerRegisterFontsForURL`) or
+the terminal restarts. Redo it whenever the font is replaced.

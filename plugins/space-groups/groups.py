@@ -12,6 +12,12 @@ second and writes only what changed.
   groups.py --spin on|off        animate working agents' marks
   groups.py --glyphs font|text   real logos (needs the icon font) or plain Unicode
   groups.py --layout split|compact|none   agent mark as its own cell, in the title, or off
+  groups.py --cloud font|text    cloud mark: full-cell glyph (patches/cloud-glyph.py) or plain ☁
+
+Cloud workers (03-12): a pane whose metadata carries a `cloud` token (any source, e.g.
+`herdr pane report-metadata <pane> --source hoist --token cloud=1`) is an agent running
+in the cloud, shown by a local mirror tab. Its mark becomes a ☁ in the agent's own colour
+(coral Claude, white Codex) that pulses bright/dim while working; state signs as usual.
 """
 import fcntl, glob, json, os, re, socket, subprocess, sys, time
 
@@ -70,6 +76,10 @@ SPIN_DEFAULT = ["⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "
 # config.toml's $mark rules map run length -> colour (longest rule first).
 # One rule per kind, whatever glyph is showing. Kinds without a tag: grey.
 TAGS = {"claude": "\u200b" * 2, "codex": "\u200b" * 3, "gemini": "\u200b" * 4}
+# Cloud mark (variant G2, 03-12): ☁ in the agent's colour; working pulses to a dim tag, 3 frames each.
+CLOUD_MARKS = {"font": "\ue1d0", "text": "\u2601"}  # U+E1D0 = patches/cloud-glyph.py
+TAGS_DIM = {"claude": "\u200b" * 5, "codex": "\u200b" * 6}
+PULSE = [False] * 3 + [True] * 3  # dim on True
 FRAME_SEC = 0.16  # herdr repaints ~6/s at best, so faster gains nothing
 # Real logos (14-11): Private Use Area glyphs from herdr-radar's HerdrAgentIconsMax
 # font, installed in ~/Library/Fonts. Shows only if the terminal falls back to it.
@@ -170,7 +180,7 @@ def setting(name, default):
         return default
 
 
-def desired(agents, labels, tabs, layout="split", glyphs="text", frame=0, spin="on", ask=()):
+def desired(agents, labels, tabs, layout="split", glyphs="text", frame=0, spin="on", ask=(), cloud="text"):
     """Per pane: $group on a space's first agent, $gap on its last, $mark (agent
     kind) and $t_<state> (title). The member indent rides inside $mark because
     herdr joins separate cells with " · " and already indents the head's row
@@ -196,10 +206,14 @@ def desired(agents, labels, tabs, layout="split", glyphs="text", frame=0, spin="
         lead = "" if t["group"] else INDENT
         kind = a.get("agent") or ""
         mark = (FONT_MARKS.get(kind) if glyphs == "font" else None) or MARKS.get(kind, OTHER_MARK)
-        if status == "working" and spin == "on":
-            frames = SPIN.get(kind, SPIN_DEFAULT)
-            mark = frames[frame % len(frames)]
-        mark = TAGS.get(kind, "") + mark
+        if (a.get("tokens") or {}).get("cloud"):
+            dim = status == "working" and spin == "on" and PULSE[frame % len(PULSE)]
+            mark = (TAGS_DIM if dim else TAGS).get(kind, "") + CLOUD_MARKS.get(cloud, CLOUD_MARKS["text"])
+        else:
+            if status == "working" and spin == "on":
+                frames = SPIN.get(kind, SPIN_DEFAULT)
+                mark = frames[frame % len(frames)]
+            mark = TAGS.get(kind, "") + mark
         if layout == "none":  # no agent mark at all
             t["mark"] = None
             line = f"{lead}{STATES[status]}{title}"
@@ -234,9 +248,10 @@ def tick(cache, slow, frame):
         slow["labels"] = workspace_labels()
         slow["layout"], slow["glyphs"] = layout(), setting("glyphs", "text")
         slow["spin"] = setting("spin", "on")
+        slow["cloud"] = setting("cloud", "text")
         slow["at"] = time.time()
     want = desired(agents, slow["labels"], slow["tabs"], slow["layout"], slow["glyphs"], frame,
-                   slow["spin"], asking(agents, slow.setdefault("ask", {})))
+                   slow["spin"], asking(agents, slow.setdefault("ask", {})), slow["cloud"])
     changed = False
     for pane, tokens in want.items():
         if cache.get(pane) != tokens:
@@ -295,6 +310,9 @@ if __name__ == "__main__":
     elif arg == "--spin":  # on | off
         os.makedirs(STATE, exist_ok=True)
         open(os.path.join(STATE, "spin"), "w").write(sys.argv[2])
+    elif arg == "--cloud":  # font | text
+        os.makedirs(STATE, exist_ok=True)
+        open(os.path.join(STATE, "cloud"), "w").write(sys.argv[2])
     elif arg == "--glyphs":  # font | text
         os.makedirs(STATE, exist_ok=True)
         open(os.path.join(STATE, "glyphs"), "w").write(sys.argv[2])

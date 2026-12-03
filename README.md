@@ -14,6 +14,7 @@ keys that never close a space by accident, and a CLI that lets any tab (includin
 | **Agent marks + spinners** | Each agent gets its own mark and colour (Claude ❋ coral, Codex ❀ white, Gemini ✦ blue). While working it animates: Claude cycles Claude Code's own ✢✳✶✻✽ shapes, Codex the same with its ❀, others a braille spinner | same plugin |
 | **State colours** | `‼` red = blocked (permission prompt) · `?` orange = waiting for your answer · gold = working · `✓` teal = done | plugin + `config/config.toml` |
 | **Ask state** | A finished agent whose last reply asks you something (ends with a question, or `STATUS: needs-you: …`) turns orange `?`, and clears once you answer. Claude is read from its transcript, others from the screen | plugin |
+| **Cloud workers** | A pane tagged `cloud` (a local mirror tab for an agent running in the cloud) shows a ☁ in its agent's colour instead of the mark, pulsing while it works; state signs as usual | plugin + `patches/cloud-glyph.py` |
 | **ALL CAPS headers** | SPACES / AGENTS / GROUPED / + NEW / MENU | `patches/` (patched build) |
 | **Workers** | `herdr-worker spawn` starts Claude/Codex in its own tab with a brief (Claude asks for permissions as usual; set `CORRAL_CLAUDE_ARGS="--permission-mode auto"` for unattended workers), plus `list`, `read`, `tell`, `stop`. Agents can call it, so workers start workers | `bin/herdr-worker`, `skills/herdr-worker` |
 | **Keep spaces** | herdr deletes a space when its last tab closes; these close keys (and `exit`) leave a fresh `·` tab instead | `bin/herdr-keep-space`, `shell/zshrc.snippet` |
@@ -40,6 +41,17 @@ All pictures are rendered from a real herdr with this repo's config and plugin c
 **Ask state.** When an agent ends its turn with a question for you, its tab turns orange `?`. Answer it and the `?` goes away.
 
 <img src="docs/ask.gif" width="320" alt="A tab goes from working to orange ? when the agent asks a question, back to working when answered, then ✓ done">
+
+**Cloud workers.** An agent running in the cloud (Claude Code on the web, Codex cloud) has no local process, so give it a small mirror tab that reports its state and tags the pane:
+
+```bash
+herdr pane report-metadata <pane> --source cloud --token cloud=1
+herdr pane report-agent <pane> --source cloud --agent claude --state working   # idle when it finishes
+```
+
+Its row stays in its space; the mark becomes a ☁ in the agent's colour (coral Claude, white Codex) that pulses while working. The plain ☁ comes from a fallback font and draws small; `patches/cloud-glyph.py` adds a full-cell one to your terminal font (U+E1D0), then `groups.py --cloud font`.
+
+<img src="docs/cloud.gif" width="320" alt="Website and API spaces: local Claude rows with their mark, cloud rows with a coral or white cloud that pulses while working, done and ? states as usual">
 
 **Workers.** An agent runs `herdr-worker spawn` and each worker gets its own tab in the same space.
 
@@ -106,6 +118,7 @@ cd ~/.config/herdr/plugins/local/space-groups
 python3 groups.py --layout split|compact|none   # mark as its own cell, inside the title, or off
 python3 groups.py --spin on|off                 # working animation
 python3 groups.py --glyphs text|font            # font = real logos; needs herdr-radar's patched font in your terminal
+python3 groups.py --cloud text|font             # cloud mark: plain ☁, or the full-cell one from patches/cloud-glyph.py
 ```
 
 How it works: herdr colours whole sidebar cells by token. The plugin polls `agent.list` and writes per-pane tokens
