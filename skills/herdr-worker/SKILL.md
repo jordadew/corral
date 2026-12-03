@@ -17,3 +17,4 @@ EOF2
 - Check: `herdr-worker list`, `herdr-worker read <name> [--lines N]`.
 - Answer or steer: `echo "<text>" | herdr-worker tell <name>`. Close: `herdr-worker stop <name>`.
 - Never type `claude …` into a pane yourself; this is the route.
+- If `CORRAL_SPAWN_VIA` is set, spawns go to that launcher instead (e.g. cloud workers); `--local` forces a tab here.

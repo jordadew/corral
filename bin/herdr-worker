@@ -14,6 +14,9 @@ The space is created if it doesn't exist (default: the caller's space, else "Wor
 Each prompt gets a short footer asking the worker to end with a STATUS line; the space-groups
 plugin shows `STATUS: needs-you: …` as an orange "?" in the sidebar.
 Agent flags: CORRAL_CLAUDE_ARGS / CORRAL_CODEX_ARGS (shell-quoted), defaults below.
+CORRAL_SPAWN_VIA (shell-quoted command): hand spawns to another launcher instead, e.g. one that runs workers in the
+cloud; it gets `<project> --kind K [--name N]` (project = the cwd's folder name) and the prompt on stdin.
+`spawn --local` always opens a tab here.
 """
 import argparse, json, os, re, shlex, subprocess, sys
 
@@ -97,14 +100,19 @@ def spawn(a):
     prompt = sys.stdin.read().strip()
     if not prompt:
         sys.exit("empty prompt on stdin")
+    home_ai = os.path.expanduser("~/AI")
+    cwd = os.path.expanduser(a.cwd or os.environ.get("CORRAL_CWD")
+                             or (home_ai if os.path.isdir(home_ai) else os.getcwd()))
+    via = os.environ.get("CORRAL_SPAWN_VIA")
+    if via and not a.local:
+        cmd = shlex.split(via) + [os.path.basename(os.path.realpath(cwd)), "--kind", a.kind] + \
+            (["--name", a.name] if a.name else [])
+        sys.exit(subprocess.run(cmd, input=prompt, text=True).returncode)
     taken = {x.get("name") for x in agents()} | set(registry())
     name, n = a.name or slug(prompt), 2
     base = name
     while name in taken:
         name, n = f"{base}-{n}", n + 1
-    home_ai = os.path.expanduser("~/AI")
-    cwd = os.path.expanduser(a.cwd or os.environ.get("CORRAL_CWD")
-                             or (home_ai if os.path.isdir(home_ai) else os.getcwd()))
     label = a.space or ("" if os.environ.get("HERDR_WORKSPACE_ID") else "Workers")
     ws = space_id(label) if label else os.environ["HERDR_WORKSPACE_ID"]
     if ws:
@@ -156,6 +164,7 @@ def main():
     sub = ap.add_subparsers(dest="cmd", required=True)
     s = sub.add_parser("spawn")
     s.add_argument("--space"); s.add_argument("--name"); s.add_argument("--cwd")
+    s.add_argument("--local", action="store_true", help="a tab here, even with CORRAL_SPAWN_VIA set")
     s.add_argument("--kind", default="claude", choices=list(DEFAULT_ARGS))
     s.set_defaults(fn=spawn)
     sub.add_parser("list").set_defaults(fn=list_)
