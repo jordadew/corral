@@ -49,7 +49,7 @@ herdr pane report-metadata <pane> --source cloud --token cloud=1
 herdr pane report-agent <pane> --source cloud --agent claude --state working   # idle when it finishes
 ```
 
-Its row stays in its space; the mark becomes a ☁ in the agent's colour (coral Claude, white Codex) that pulses while working. The plain ☁ comes from a fallback font and draws small; `patches/cloud-glyph.py` adds a full-cell one to your terminal font (U+E1D0), then `groups.py --cloud font`.
+Its row stays in its space; the mark becomes a ☁ in the agent's colour (coral Claude, white Codex) that pulses while working. The plain ☁ comes from a fallback font and draws as a small hump; `patches/cloud-glyph.py` adds Nimbus to your terminal font (U+E1D1): Font Awesome's cloud drawn 1.7 cells wide, overhanging the space after the mark so its bumps survive at 12 pt. Then `groups.py --cloud font` and restart the terminal (Terminal.app caches a font it is using).
 
 <img src="docs/cloud.gif" width="320" alt="Website and API spaces: local Claude rows with their mark, cloud rows with a coral or white cloud that pulses while working, done and ? states as usual">
 
@@ -118,7 +118,7 @@ cd ~/.config/herdr/plugins/local/space-groups
 python3 groups.py --layout split|compact|none   # mark as its own cell, inside the title, or off
 python3 groups.py --spin on|off                 # working animation
 python3 groups.py --glyphs text|font            # font = real logos; needs herdr-radar's patched font in your terminal
-python3 groups.py --cloud text|font             # cloud mark: plain ☁, or the full-cell one from patches/cloud-glyph.py
+python3 groups.py --cloud text|font             # cloud mark: plain ☁, or Nimbus from patches/cloud-glyph.py
 ```
 
 How it works: herdr colours whole sidebar cells by token. The plugin polls `agent.list` and writes per-pane tokens

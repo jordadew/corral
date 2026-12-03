@@ -77,7 +77,7 @@ SPIN_DEFAULT = ["⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "
 # One rule per kind, whatever glyph is showing. Kinds without a tag: grey.
 TAGS = {"claude": "\u200b" * 2, "codex": "\u200b" * 3, "gemini": "\u200b" * 4}
 # Cloud mark (variant G2, 03-12): ☁ in the agent's colour; working pulses to a dim tag, 3 frames each.
-CLOUD_MARKS = {"font": "\ue1d0", "text": "\u2601"}  # U+E1D0 = patches/cloud-glyph.py
+CLOUD_MARKS = {"font": "\ue1d1", "text": "\u2601"}  # U+E1D1 = Nimbus, patches/cloud-glyph.py (03-12)
 TAGS_DIM = {"claude": "\u200b" * 5, "codex": "\u200b" * 6}
 PULSE = [False] * 3 + [True] * 3  # dim on True
 FRAME_SEC = 0.16  # herdr repaints ~6/s at best, so faster gains nothing

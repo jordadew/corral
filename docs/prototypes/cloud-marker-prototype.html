@@ -6,6 +6,9 @@
 <title>Cloud Worker Marks</title>
 <!-- PROTOTYPE. Question: how should the herdr agents sidebar show a worker that runs in the cloud?
      LOCKED 2026-12-03: G2, tinted cloud (full-size glyph), built in plugins/space-groups + patches/cloud-glyph.py.
+     GLYPH 2026-12-03: the first full-cell glyph (U+E1D0) read as a pill in the real sidebar (~8 px at 12 pt, 1x).
+     Ten glyphs x four fonts were screenshotted in real Terminal.app (artifact "Cloud Glyph Pick");
+     Jordan picked Nimbus: Font Awesome's cloud, 1.7 cells wide, kept font JetBrains Mono Herdr. Now U+E1D1.
      Losers (A-F, G, D compare, glyph switcher) removed: docs/removed.md. -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
@@ -61,7 +64,7 @@ h2{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute
     <div>
       <div class="key">VARIANT G2 · LOCKED</div>
       <h3>Tinted cloud, full-size glyph</h3>
-      <p>Shape says <i>where</i> it runs, colour says <i>who</i>. The ☁ is drawn into the patched JetBrains Mono Herdr font at U+E1D0 (patches/cloud-glyph.py), so it stands level with ❋ and ❀.</p>
+      <p>Shape says <i>where</i> it runs, colour says <i>who</i>. The ☁ is drawn into the patched JetBrains Mono Herdr font at U+E1D1 (patches/cloud-glyph.py) as <b>Nimbus</b>: Font Awesome's cloud, 1.7 cells wide, overhanging the space after it. A one-cell cloud read as a pill at real size (03-12).</p>
       <p class="why">Each cloud run gets a mirror tab (Hoist's bin/hoist_mirror.py, ~10 MB) tagged <code>cloud=1</code>; space-groups swaps its mark for the ☁ and two zero-width tag lengths per kind carry bright and dim.</p>
     </div>
   </div>

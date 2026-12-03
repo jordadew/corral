@@ -16,8 +16,8 @@ ZIG=/path/to/zig-0.16.0/zig ./build.sh
 
 # Cloud glyph
 
-`cloud-glyph.py` adds a full-cell cloud at U+E1D0 to a TrueType font, for the cloud-worker mark (the fallback ☁ is
-a small low hump). Made for JetBrains Mono Herdr; any monospace TTF works.
+`cloud-glyph.py` adds Nimbus, a 1.7-cell-wide cloud, at U+E1D1 (alias U+E1D0, the first glyph) to a TrueType font,
+for the cloud-worker mark: at 12 pt any one-cell cloud, the fallback ☁ included, blurs into a pill. Made for JetBrains Mono Herdr; any monospace TTF works.
 
 ```bash
 python3 -m venv /tmp/ft && /tmp/ft/bin/pip install fonttools
@@ -25,5 +25,6 @@ python3 -m venv /tmp/ft && /tmp/ft/bin/pip install fonttools
 python3 ../plugins/space-groups/groups.py --cloud font
 ```
 
-macOS may not pick up the changed file until it's re-registered (CoreText `CTFontManagerRegisterFontsForURL`) or
-the terminal restarts. Redo it whenever the font is replaced.
+A running Terminal.app keeps the font it loaded (re-registering it isn't enough, and a fallback font isn't consulted):
+quit and reopen it, then `herdr` to reattach. The herdr server and every tab keep running. Redo it whenever the font is
+replaced.
