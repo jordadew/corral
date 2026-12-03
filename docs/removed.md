@@ -5,3 +5,9 @@
 - Why: G2 (tinted cloud, full-size glyph) picked and built (`plugins/space-groups`, `patches/cloud-glyph.py`).
 - Last at: a09093e
 - Restore: `git show a09093e:docs/prototypes/cloud-marker-prototype.html > docs/prototypes/cloud-marker-prototype.html`
+
+## 2026-12-03 — ask-colour candidates Violet, Lilac, Azure, Mint + deuteranopia views
+- What: four of the seven `?` colour candidates in `docs/prototypes/ask-colour-prototype.html`, the deuteranopia sidebar per candidate, its distance line and the lavender note.
+- Why: Jordan shortlisted Orange (today), Orchid, Fuchsia, Indigo, side by side; doesn't need the colour-blind view.
+- Last at: 712ce8a
+- Restore: `git show 712ce8a:docs/prototypes/ask-colour-prototype.html > docs/prototypes/ask-colour-prototype.html`

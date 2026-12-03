@@ -7,7 +7,9 @@
 <!-- PROTOTYPE 2026-12-03. Question: which colour for the space-groups "ask" (? needs you) title, now orange #ff8c3a,
      which blurs with gold working #f6c177 and the coral Claude mark #d97757.
      Colours are the live ones from config/config.toml ($t_* and $mark rules). Same colour goes on the
-     Shikigami desk's question bubble. Distances = OKLab ΔE x100; deuteranopia = Machado 2009, severity 1. -->
+     Shikigami desk's question bubble. Distances = OKLab ΔE x100.
+     SHORTLIST 2026-12-03: Jordan cut to Orange (today), Orchid, Fuchsia, Indigo, side by side, normal sight only.
+     Violet, Lilac, Azure, Mint and the deuteranopia views removed: docs/removed.md. -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -17,18 +19,19 @@
 }
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Inter",sans-serif}
-main{max-width:1060px;margin:0 auto;padding:40px 16px 120px}
+main{max-width:1440px;margin:0 auto;padding:40px 16px 120px}
 h1{font-size:26px;margin:0 0 6px;letter-spacing:-.01em}
 .lede{color:var(--sub);margin:0 0 10px;max-width:720px}
 .pick{background:#1d1b2b;border:1px solid #34304d;border-radius:10px;padding:14px 16px;margin:18px 0 8px;max-width:720px}
 .pick b{color:#fff}
 h2{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:48px 0 6px;font-weight:600}
-.cand{padding:28px 0;border-top:1px solid var(--rule)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:24px;margin-top:28px}
+.cand{padding:16px 0 0;border-top:1px solid var(--rule);min-width:0}
 .cand.rec{border-top:2px solid var(--c)}
 .top{display:flex;gap:14px;align-items:baseline;flex-wrap:wrap;margin-bottom:6px}
 .name{font-size:22px;font-weight:700;color:var(--c)}
 .hex{font:700 13px "JetBrains Mono",monospace;color:var(--sub)}
-.tag{font:700 11px "JetBrains Mono",monospace;letter-spacing:.1em;color:#141416;background:var(--c);padding:2px 7px;border-radius:4px}
+.tag{font:700 11px "JetBrains Mono",monospace;letter-spacing:.1em;color:#141416;background:var(--c);padding:0 7px;border-radius:4px;line-height:1.5}
 .line{margin:2px 0;color:#cfcbe6;max-width:820px}
 .line i{color:var(--sub);font-style:normal}
 .pair{display:flex;gap:20px;flex-wrap:wrap;margin-top:14px}
@@ -50,14 +53,11 @@ h2{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute
 <body>
 <main>
   <h1>“Needs you” colour for the herdr sidebar</h1>
-  <p class="lede">Today the <b>?</b> title is orange <code>#ff8c3a</code>. It sits 12 from gold working and 9 from the coral Claude mark on the same row (OKLab distance; under ~15 reads as “same colour” at a glance). Under deuteranopia orange, gold, the rose ‼ blocked and the coral marks all collapse into one olive-yellow. That's the “one big colour”.</p>
-  <p class="lede">Lavender check: the live cloud mark is <b>not</b> lavender. Since the G2 lock it's the agent's own colour (coral Claude, white Codex); the lavender <code>#c4a7e7</code> was only in the old prototype. So purple doesn't clash with clouds. It does clash with done and idle if it's pale (see Lilac below), so the purple has to be saturated.</p>
+  <p class="lede">Today the <b>?</b> title is orange <code>#ff8c3a</code>. It sits 12 from gold working and 9 from the coral Claude mark on the same row (OKLab distance; under ~15 reads as “same colour” at a glance). That's the “one big colour”.</p>
   <div class="pick" id="pick"></div>
 
-  <h2>Today</h2>
-  <div id="today"></div>
-  <h2>Candidates for ?</h2>
-  <div id="cands"></div>
+  <div class="grid" id="cands"></div>
+  <div id="legend"></div>
 </main>
 
 <script>
@@ -67,27 +67,19 @@ const LIVE = {blocked:"#eb6f92", working:"#f6c177", done:"#9ccfd8", idle:"#e0def
 const NEIGH = {blocked:"‼ blocked", working:"working", done:"✓ done", idle:"idle", claude:"Claude mark"};
 
 const CANDS = [
- {name:"Indigo", hex:"#7f7cff", rec:true, mine:true,
-  why:"Blue-violet: the opposite hue to gold, so it's furthest from every warm state; the only close colour is the Gemini mark (rarely used)."},
- {name:"Violet", hex:"#a98bff",
-  why:"Your purple, made saturated so it stands off idle white. Slightly closer to blocked and done than Indigo."},
- {name:"Lilac", hex:"#c4a7e7",
-  why:"The old prototype's lavender (Rosé Pine iris), shown as the clash case: too pale, so it reads as a tinted idle/done."},
- {name:"Fuchsia", hex:"#ff5fd2",
-  why:"Your worry is right: 11 from blocked rose, and under deuteranopia it becomes the same pale blue as done."},
- {name:"Azure", hex:"#4ea8ff",
-  why:"Bright blue: holds up, but at 16 from done it reads as “a done-ish blue” when you scan quickly."},
- {name:"Mint", hex:"#7ee787",
-  why:"Reads as success/done. Under deuteranopia it turns into working gold (3 apart): the worst one here."},
+ {name:"Orange", hex:"#ff8c3a", now:true,
+  why:"Today. 12 from working, 9 from the coral Claude mark on the same row."},
  {name:"Orchid", hex:"#d77bff", mine:true,
-  why:"Between fuchsia and violet: fine with normal sight, but 16 from blocked and 14 from done under deuteranopia."},
+  why:"Between fuchsia and violet. Clear of the warm states; nearest is blocked rose."},
+ {name:"Fuchsia", hex:"#ff5fd2",
+  why:"Loudest, but 11 from blocked rose: ? and ‼ read as one pink family."},
+ {name:"Indigo", hex:"#7f7cff", rec:true, mine:true,
+  why:"Opposite hue to gold, furthest from every state; only near the Gemini mark (rare)."},
 ];
 
 // ---- colour maths ----
 const lin = h => [1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255).map(x=>x<=0.04045?x/12.92:((x+0.055)/1.055)**2.4);
 const hex = c => "#"+c.map(x=>Math.min(1,Math.max(0,x))).map(x=>x<=0.0031308?12.92*x:1.055*x**(1/2.4)-0.055).map(x=>Math.round(x*255).toString(16).padStart(2,"0")).join("");
-const DM = [[0.367322,0.860646,-0.227968],[0.280085,0.672501,0.047413],[-0.011820,0.042940,0.968881]];
-const deut = h => { const c=lin(h); return hex(DM.map(r=>r[0]*c[0]+r[1]*c[1]+r[2]*c[2])); };
 function ok(h){ const [r,g,b]=lin(h);
   let l=Math.cbrt(.4122214708*r+.5363325363*g+.0514459929*b), m=Math.cbrt(.2119034982*r+.6806995451*g+.1073969566*b), s=Math.cbrt(.0883024619*r+.2817188376*g+.6299787005*b);
   return [.2104542553*l+.7936177850*m-.0040720468*s, 1.9779984951*l-2.4285922050*m+.4505937099*s, .0259040371*l+.7827717662*m-.8086757660*s]; }
@@ -121,8 +113,8 @@ const COLS = 31;
 const esc = s => s.replace(/[&<>]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
 const span = (t,c,b,cls="") => `<span class="${b?"b":""} ${cls}" style="color:${c}">${esc(t)}</span>`;
 
-function sidebar(ask, f, cb){
-  const P = k => cb ? deut(k) : k;
+function sidebar(ask, f){
+  const P = k => k;
   const stateC = {blocked:LIVE.blocked, ask, working:LIVE.working, done:LIVE.done, idle:LIVE.idle};
   let h = `<div class="hdrline" style="color:${P(LIVE.hdr)}"><span>AGENTS</span><span>GROUPED</span></div>`;
   SPACES.forEach((sp,si)=>{
@@ -141,10 +133,8 @@ function sidebar(ask, f, cb){
 
 function metrics(hexv){
   const n = Object.entries(NEIGH).map(([k,l])=>{ const d=dist(hexv,LIVE[k]); return `<span style="color:${grade(d)}">${l} ${d}</span>`; }).join(" · ");
-  const dd = Object.entries(NEIGH).map(([k,l])=>{ const d=dist(deut(hexv),deut(LIVE[k])); return `<span style="color:${grade(d)}">${l} ${d}</span>`; }).join(" · ");
   const minN = Math.min(...Object.keys(NEIGH).map(k=>dist(hexv,LIVE[k])));
-  const minD = Math.min(...Object.keys(NEIGH).map(k=>dist(deut(hexv),deut(LIVE[k]))));
-  return {n, dd, minN, minD};
+  return {n, minN};
 }
 
 function block(c, id){
@@ -152,23 +142,18 @@ function block(c, id){
   return `<section class="cand${c.rec?" rec":""}" style="--c:${c.hex}">
     <div class="top"><span class="name">${c.name}</span><span class="hex">${c.hex}</span>${c.rec?'<span class="tag">PICK</span>':""}${c.mine?'<span class="hex">my addition</span>':""}${c.now?'<span class="hex">live today</span>':""}</div>
     <p class="line">${c.why}</p>
-    <p class="line"><i>Contrast (normal, closest ${m.minN}):</i> ${m.n}</p>
-    <p class="line"><i>Deuteranopia (closest ${m.minD}, ? shows as <span style="color:${deut(c.hex)}">${deut(c.hex)}</span>):</i> ${m.dd}</p>
-    <div class="pair">
-      <figure><figcaption>Normal</figcaption><div class="side" data-hex="${c.hex}" data-cb="0"></div></figure>
-      <figure><figcaption>Deuteranopia</figcaption><div class="side" data-hex="${c.hex}" data-cb="1"></div></figure>
-    </div></section>`;
+    <p class="line"><i>Closest ${m.minN}:</i> ${m.n}</p>
+    <div class="side" data-hex="${c.hex}" style="margin-top:14px"></div></section>`;
 }
 
 const legend = `<div class="legend">${[["✓ done",LIVE.done],["idle",LIVE.idle],["working (spins)",LIVE.working],["‼ blocked",LIVE.blocked],["? needs you","#ff8c3a"],["❋ Claude",LIVE.claude],["❀ Codex",LIVE.codex],["☁ cloud (agent colour)",LIVE.claude]].map(([t,c])=>`<span style="color:${c}">${t}</span>`).join("")}</div>`;
-document.getElementById("today").innerHTML = block({name:"Orange", hex:"#ff8c3a", now:true,
-  why:"Today. 12 from working, 9 from the coral Claude mark on the same row; under deuteranopia 9 from working."}) + legend;
+document.getElementById("legend").innerHTML = legend;
 document.getElementById("cands").innerHTML = CANDS.map(block).join("");
 const R = CANDS.find(c=>c.rec), rm = metrics(R.hex);
-document.getElementById("pick").innerHTML = `<b>Pick: ${R.name} <code>${R.hex}</code></b>. Farthest from every state it shares the sidebar with: closest ${rm.minN} normal, ${rm.minD} under deuteranopia (orange today: 9 and 9). Purple reads as “something different”, not “done” or “error”. Same hex for the Shikigami desk's ⌘/ question bubble.`;
+document.getElementById("pick").innerHTML = `<b>Pick: ${R.name} <code>${R.hex}</code></b>. Farthest from every state it shares the sidebar with: closest ${rm.minN} (orange today: 9). Purple reads as “something different”, not “done” or “error”. Same hex for the Shikigami desk's ⌘/ question bubble.`;
 
 let frame=0;
-function draw(){ document.querySelectorAll(".side").forEach(s=>{ s.innerHTML = sidebar(s.dataset.hex, frame, s.dataset.cb==="1"); }); frame++; }
+function draw(){ document.querySelectorAll(".side").forEach(s=>{ s.innerHTML = sidebar(s.dataset.hex, frame); }); frame++; }
 draw(); setInterval(draw,160);
 </script>
 </body>
