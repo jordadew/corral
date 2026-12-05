@@ -1,12 +1,13 @@
 # corral — todo
 
 ## Current state
-- Branch main · last session 2026-12-03 (? needs-you colour locked: Indigo #7f7cff, live)
+- Branch main · last session 2026-12-05 (link double-open fix built + installed; client not yet restarted)
 
 ## Blocked
 - None
 
 ## Next up
+- [ ] Jordan detaches herdr (prefix+ctrl+q), runs `herdr`, Alt+Ctrl+clicks a link: should open once
 - [ ] Jordan quits + reopens Terminal so it loads the resized Nimbus (then `herdr` to reattach); check a live cloud row
 - [ ] Once Nimbus is confirmed live: delete ~/AI/_review/font-backups/JetBrainsMonoHerdr-Regular.before-nimbus.ttf
 
@@ -18,6 +19,7 @@
 - [x] Cloud-marker variants A–F (d784e9d), G + G2 tinted cloud (6c5cfa0)
 - [x] G2 locked: space-groups cloud mark (cloud token, tinted ☁, pulse), patches/cloud-glyph.py, config rules, README + docs/cloud.gif, losers in docs/removed.md
 - [x] Glyph fix: Nimbus (Font Awesome cloud, 1.7 cells) at U+E1D1, alias U+E1D0; picked from real-Terminal screenshots (artifact "Cloud Glyph Pick"); live font patched; README pictures regenerated (200bb31)
+- [x] Link double-open: patches/link-double-press.patch + test, build.sh applies it and swaps the binary safely; installed (188e575)
 - [x] Nimbus resized: 1.4 cells, centred on the cell, on the baseline; same centre + ink weight as ❋ in real Terminal (31d3019)
 
 ## Session log
@@ -40,3 +42,8 @@
 - Found: live cloud mark is agent-coloured, not lavender, so purple doesn't clash; pale lilac clashes with done/idle
 - Next: Jordan picks; live plugin untouched
 - Jordan locked Indigo #7f7cff: repo + live config ($t_ask), herdr reloaded, README text + states/ask/cloud pictures regenerated, sidebar.png recoloured
+
+### Session — 2026-12-05 (link double-open)
+- Cause: Terminal.app sends Ctrl+click as press, press, release; herdr opened the link per press (both `open` calls traced to the herdr client)
+- Fix: herdr drops a second press on the same cell before release; test added; installed via build.sh; build.sh now swaps the binary (in-place cp got it killed, exit 137)
+- Next: Jordan restarts the herdr client and tests a click
