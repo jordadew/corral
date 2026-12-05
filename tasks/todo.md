@@ -7,7 +7,7 @@
 - None
 
 ## Next up
-- [ ] Jordan detaches herdr (prefix+ctrl+q), runs `herdr`, Alt+Ctrl+clicks a link: should open once
+- [x] Link opens once after herdr restart (verified by Jordan 2026-12-05)
 - [ ] Jordan quits + reopens Terminal so it loads the resized Nimbus (then `herdr` to reattach); check a live cloud row
 - [ ] Once Nimbus is confirmed live: delete ~/AI/_review/font-backups/JetBrainsMonoHerdr-Regular.before-nimbus.ttf
 
