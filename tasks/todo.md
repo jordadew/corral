@@ -46,4 +46,4 @@
 ### Session — 2026-12-05 (link double-open)
 - Cause: Terminal.app sends Ctrl+click as press, press, release; herdr opened the link per press (both `open` calls traced to the herdr client)
 - Fix: herdr drops a second press on the same cell before release; test added; installed via build.sh; build.sh now swaps the binary (in-place cp got it killed, exit 137)
-- Next: Jordan restarts the herdr client and tests a click
+- Jordan verified live; README + install.sh now list the link fix

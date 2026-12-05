@@ -16,6 +16,7 @@ keys that never close a space by accident, and a CLI that lets any tab (includin
 | **Ask state** | A finished agent whose last reply asks you something (ends with a question, or `STATUS: needs-you: …`) turns indigo `?`, and clears once you answer. Claude is read from its transcript, others from the screen | plugin |
 | **Cloud workers** | A pane tagged `cloud` (a local mirror tab for an agent running in the cloud) shows a ☁ in its agent's colour instead of the mark, pulsing while it works; state signs as usual | plugin + `patches/cloud-glyph.py` |
 | **ALL CAPS headers** | SPACES / AGENTS / GROUPED / + NEW / MENU | `patches/` (patched build) |
+| **Links open once** | Ctrl+click opens a link once in macOS Terminal.app (stock herdr opens it twice: Terminal reports one click as two presses) | `patches/` (patched build) |
 | **Workers** | `herdr-worker spawn` starts Claude/Codex in its own tab with a brief (Claude asks for permissions as usual; set `CORRAL_CLAUDE_ARGS="--permission-mode auto"` for unattended workers), plus `list`, `read`, `tell`, `stop`. Agents can call it, so workers start workers. `CORRAL_SPAWN_VIA` hands spawns to another launcher (e.g. one that runs workers in the cloud); `spawn --local` keeps a tab | `bin/herdr-worker`, `skills/herdr-worker` |
 | **Keep spaces** | herdr deletes a space when its last tab closes; these close keys (and `exit`) leave a fresh `·` tab instead | `bin/herdr-keep-space`, `shell/zshrc.snippet` |
 | **Spaces list** | `prefix+shift+s` recreates any missing space from `~/.config/herdr/spaces.txt` | `bin/herdr-spaces` |
@@ -86,7 +87,7 @@ It writes the tokens; the rows that draw them live in `config/config.toml` (`[ui
 
 Needs herdr ≥ 0.9, `jq`, `python3`. Scripts go to `~/.local/bin` as symlinks to this repo, so `git pull` updates them.
 The config starts every tab in `~/AI`: change `new_cwd` and set `CORRAL_CWD` to your own folder.
-Caps headers: `patches/README.md`. Theme: Rosé Pine. Sidebar width 32.
+Caps headers and the link fix (one patched build): `patches/README.md`. Theme: Rosé Pine. Sidebar width 32.
 
 ## Keys (prefix = `ctrl+z`, `ctrl+b` also works)
 

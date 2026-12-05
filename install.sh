@@ -5,7 +5,7 @@
 #   ./install.sh --quiet-hours   also mute herdr sounds 22:00–08:00 (launchd)
 #   ./install.sh --skill         also add the herdr-worker skill to ~/.claude/skills
 #   ./install.sh --smart-rename  also install agent-smart-rename (sends pane text to an AI provider to name tabs)
-# The ALL CAPS sidebar headers need a patched herdr build: see patches/README.md.
+# The ALL CAPS sidebar headers and the link double-open fix need a patched herdr build: see patches/README.md.
 set -euo pipefail
 REPO=$(cd "$(dirname "$0")" && pwd)
 HERDR_CFG=${HERDR_CONFIG_DIR:-$HOME/.config/herdr}
