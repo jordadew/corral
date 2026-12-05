@@ -1,5 +1,6 @@
 #!/bin/bash
-# Build herdr with the ALL CAPS sidebar headers (SPACES, AGENTS, + NEW, MENU, GROUPED) and install it.
+# Build herdr with the ALL CAPS sidebar headers (SPACES, AGENTS, + NEW, MENU, GROUPED) and the
+# link double-open fix (link-double-press.patch), and install it.
 # Needs: git, cargo (rustup), Zig 0.16.0 exactly (newer Zig fails). ZIG=/path/to/zig-0.16.0/zig ./build.sh
 # REF defaults to the commit the patch was made on; try a newer tag at your own risk.
 set -euo pipefail
@@ -14,10 +15,12 @@ cd "$SRC"
 if [[ $SRC != "$CACHE" && -n $(git status --porcelain) ]]; then echo "$SRC has uncommitted changes; refusing"; exit 1; fi
 git fetch -q origin; git checkout -q -f "$REF"; git clean -fdq
 git apply "$HERE/header-caps.patch"
+git apply "$HERE/link-double-press.patch"
 ZIG="$ZIG" cargo build --release
 BIN=$(command -v herdr || echo "$HOME/.local/bin/herdr")
 BAK="$BIN.orig-$(date +%Y%m%d-%H%M%S)"
 cp "$BIN" "$BAK"
-cp target/release/herdr "$BIN"
+# new file + mv, never cp over the old one: macOS kills a binary overwritten in place (exit 137)
+cp target/release/herdr "$BIN.new" && mv -f "$BIN.new" "$BIN"
 echo "installed $BIN (previous binary: $BAK)."
 echo "The sidebar is drawn by the client: detach (prefix+ctrl+q) and run herdr again on every device. No server restart needed."

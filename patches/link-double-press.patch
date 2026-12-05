@@ -1,0 +1,99 @@
+diff --git a/src/client/shell/mouse.rs b/src/client/shell/mouse.rs
+index 8e873d68..f17b41bb 100644
+--- a/src/client/shell/mouse.rs
++++ b/src/client/shell/mouse.rs
+@@ -831,6 +831,17 @@ impl ClientShellState {
+             }
+             return;
+         }
++        if !self.replaying_url_click {
++            match mouse.kind {
++                MouseEventKind::Up(MouseButton::Left) => self.link_press_held = None,
++                MouseEventKind::Down(MouseButton::Left)
++                    if self.link_press_held == Some((mouse.column, mouse.row)) =>
++                {
++                    return;
++                }
++                _ => {}
++            }
++        }
+         if self.url_click_consumes_until_up {
+             match mouse.kind {
+                 MouseEventKind::Drag(MouseButton::Left) => return,
+@@ -974,6 +985,7 @@ impl ClientShellState {
+                     })
+                     .map(|pane| pane.content_revision);
+                 self.last_pane_click = None;
++                self.link_press_held = Some((mouse.column, mouse.row));
+                 let pane_id = hit.pane_id.clone();
+                 self.push_endpoint_method_with_kind(
+                     crate::api::schema::Method::PaneLinkActivate(
+diff --git a/src/client/shell/state.rs b/src/client/shell/state.rs
+index 5a732920..8f7025a7 100644
+--- a/src/client/shell/state.rs
++++ b/src/client/shell/state.rs
+@@ -908,6 +908,9 @@ pub(crate) struct ClientShellState {
+     pub(super) pane_mouse_gesture: Option<ClientPaneMouseGesture>,
+     pub(super) link_hover: Option<super::link_hover::LinkHover>,
+     pub(super) url_click_consumes_until_up: bool,
++    /// Cell of a Ctrl+click that started a link activation and has not been released yet.
++    /// macOS Terminal.app reports Ctrl+click as two identical presses; the second is dropped.
++    pub(super) link_press_held: Option<(u16, u16)>,
+     /// The host terminal reports key releases (Kitty event types), so text
+     /// presses can be tracked until their release arrives.
+     pub(super) host_reports_key_releases: bool,
+@@ -1082,6 +1085,7 @@ impl ClientShellState {
+             pane_mouse_gesture: None,
+             link_hover: None,
+             url_click_consumes_until_up: false,
++            link_press_held: None,
+             host_reports_key_releases: false,
+             host_erase_is_ctrl_h: false,
+             host_reports_all_keys: false,
+@@ -1278,6 +1282,7 @@ impl ClientShellState {
+         self.pane_mouse_gesture = None;
+         self.link_hover = None;
+         self.url_click_consumes_until_up = false;
++        self.link_press_held = None;
+         self.replaying_url_click = false;
+         self.selection = None;
+         self.last_pane_click = None;
+diff --git a/src/client/shell/tests/mouse_selection.rs b/src/client/shell/tests/mouse_selection.rs
+index eced2347..c6fc8440 100644
+--- a/src/client/shell/tests/mouse_selection.rs
++++ b/src/client/shell/tests/mouse_selection.rs
+@@ -1230,3 +1230,34 @@ fn context_menu_keyboard_and_outside_click_are_client_owned() {
+     assert!(outside.repaint);
+     assert!(state.overlay.is_none());
+ }
++
++#[test]
++fn duplicate_ctrl_press_from_terminal_app_activates_link_once() {
++    // macOS Terminal.app reports one Ctrl+click as press, press, release.
++    let mut state = ClientShellState::new(ClientShellConfig::from_config(&Config::default()));
++    state.set_snapshot(Box::new(snapshot()));
++    state.set_pane_surface(surface());
++    state.compose(106, 20).expect("pane frame");
++    let pane = state.hits.panes[0].clone();
++    let down = MouseEvent {
++        kind: MouseEventKind::Down(MouseButton::Left),
++        column: pane.inner_rect.x + 2,
++        row: pane.inner_rect.y + 1,
++        modifiers: KeyModifiers::CONTROL,
++    };
++    let up = MouseEvent { kind: MouseEventKind::Up(MouseButton::Left), ..down };
++    let is_activation = |actions: &[ClientShellAction]| {
++        actions.iter().filter(|action| matches!(action,
++            ClientShellAction::Endpoint { request, .. }
++                if matches!(request.method, crate::api::schema::Method::PaneLinkActivate(_)))).count()
++    };
++    let out = state.handle_raw_events(vec![
++        RawInputEvent::Mouse(down),
++        RawInputEvent::Mouse(down),
++        RawInputEvent::Mouse(up),
++    ]);
++    assert_eq!(is_activation(&out.actions), 1);
++    // A real second click after the release still activates.
++    let again = state.handle_raw_events(vec![RawInputEvent::Mouse(down)]);
++    assert_eq!(is_activation(&again.actions), 1);
++}

@@ -14,6 +14,12 @@ ZIG=/path/to/zig-0.16.0/zig ./build.sh
   device. Client and server speak the same protocol, so the server keeps running and no tab dies.
 - `herdr update` undoes it: re-run `build.sh` (set `REF=` to the new version's tag and fix any conflict).
 
+# Link double-open fix
+
+macOS Terminal.app reports one Ctrl+click as two identical presses and one release, so herdr opened every Ctrl+clicked
+link twice. `link-double-press.patch` drops a second press on the same cell before its release (with a test,
+`duplicate_ctrl_press_from_terminal_app_activates_link_once`). `build.sh` applies it after `header-caps.patch`.
+
 # Cloud glyph
 
 `cloud-glyph.py` adds Nimbus, a 1.4-cell-wide cloud centred on its cell, at U+E1D1 (alias U+E1D0, the first glyph) to a TrueType font,
