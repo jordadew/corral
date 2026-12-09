@@ -1,7 +1,7 @@
 # corral — todo
 
 ## Current state
-- Branch main · last session 2026-12-05 (link double-open fix built + installed; client not yet restarted)
+- Branch main · last session 2026-12-09 (space-groups daemon: killed by orphan-watch; self-heal shipped 767b285)
 
 ## Blocked
 - None
@@ -10,6 +10,8 @@
 - [x] Link opens once after herdr restart (verified by Jordan 2026-12-05)
 - [ ] Jordan quits + reopens Terminal so it loads the resized Nimbus (then `herdr` to reattach); check a live cloud row
 - [ ] Once Nimbus is confirmed live: delete ~/AI/_review/font-backups/JetBrainsMonoHerdr-Regular.before-nimbus.ttf
+- [ ] Jordan applies shikigami-core docs/patches/2026-12-09-orphan-watch-keep-space-groups.diff (orphan-watch keeps the daemon; b4f256c)
+- [ ] After the next real worker spawn: daemon.log shows no deaths, new tab renders in its space at once
 
 
 ## Backlog
@@ -21,6 +23,7 @@
 - [x] Glyph fix: Nimbus (Font Awesome cloud, 1.7 cells) at U+E1D1, alias U+E1D0; picked from real-Terminal screenshots (artifact "Cloud Glyph Pick"); live font patched; README pictures regenerated (200bb31)
 - [x] Link double-open: patches/link-double-press.patch + test, build.sh applies it and swaps the binary safely; installed (188e575)
 - [x] Nimbus resized: 1.4 cells, centred on the cell, on the baseline; same centre + ink weight as ❋ in real Terminal (31d3019)
+- [x] Sidebar bare yellow dots: daemon logs failures + death, no self-exit while server lives, revives on pane.agent_detected (767b285)
 
 ## Session log
 ### Session — 2026-12-03
@@ -47,3 +50,8 @@
 - Cause: Terminal.app sends Ctrl+click as press, press, release; herdr opened the link per press (both `open` calls traced to the herdr client)
 - Fix: herdr drops a second press on the same cell before release; test added; installed via build.sh; build.sh now swaps the binary (in-place cp got it killed, exit 137)
 - Jordan verified live; README + install.sh now list the link fix
+
+### Session — 2026-12-09 (sidebar dots)
+- Symptom: new worker tabs as nameless yellow dots between space groups. Cause: space-groups daemon dead (no tokens on new panes); orphan-watch kills it every 20 min since 03-12 (ppid 1, Python, path under ~/AI/), and only a space switch revived it
+- Fix: groups.py logs to daemon.log, catches SIGTERM to log it, exits only if the socket is gone; manifest revives on pane.agent_detected (767b285). orphan-watch KEEP patch in shikigami-core (b4f256c, not applied)
+- Next: Jordan applies the patch
