@@ -6,7 +6,7 @@
 # empty tokens collapse, so each header shows once per space.
 id = "jordadew.space-groups"
 name = "Space Groups"
-version = "0.2.0"
+version = "0.2.1"
 min_herdr_version = "0.9.0"
 description = "Agents grouped under a header per space, a mark and colour per agent that spins while it works, and a sign per state: blocked, asking you, working, done"
 platforms = ["macos", "linux"]
@@ -14,7 +14,14 @@ platforms = ["macos", "linux"]
 [[startup]]
 command = ["python3", "groups.py", "--restore"]
 
-# startup only runs on a fresh server; this revives the daemon after install/crash
+# startup only runs on a fresh server; these revive the daemon after install/crash.
+# 09-12: workspace.focused alone left it dead while Jordan stayed in one space, so a new worker tab
+# showed as a bare dot outside its space; pane.agent_detected fires on every spawn. --restore is a
+# no-op (flock) while the daemon lives.
 [[events]]
 on = "workspace.focused"
+command = ["python3", "groups.py", "--restore"]
+
+[[events]]
+on = "pane.agent_detected"
 command = ["python3", "groups.py", "--restore"]

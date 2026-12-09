@@ -19,7 +19,7 @@ Cloud workers (03-12): a pane whose metadata carries a `cloud` token (any source
 in the cloud, shown by a local mirror tab. Its mark becomes a ☁ in the agent's own colour
 (coral Claude, white Codex) that pulses bright/dim while working; state signs as usual.
 """
-import fcntl, glob, json, os, re, socket, subprocess, sys, time
+import fcntl, glob, json, os, re, signal, socket, subprocess, sys, time
 
 SOURCE = "space-groups"
 SOCK = os.environ.get("HERDR_SOCKET_PATH") or os.path.expanduser("~/.config/herdr/herdr.sock")
@@ -268,6 +268,21 @@ def tick(cache, slow, frame):
     return slow["spin"] == "on" and any(a.get("agent_status") == "working" for a in agents)
 
 
+def log(msg):
+    """Daemon log (STATE/daemon.log), capped at ~256 KB, so a death is never silent again."""
+    path = os.path.join(STATE, "daemon.log")
+    try:
+        if os.path.getsize(path) > 256 * 1024:
+            os.replace(path, path + ".1")
+    except OSError:
+        pass
+    try:
+        with open(path, "a") as f:
+            f.write(f"{time.strftime('%Y-%m-%d %H:%M:%S')} {os.getpid()} {msg}\n")
+    except OSError:
+        pass
+
+
 def daemon():
     os.makedirs(STATE, exist_ok=True)
     lock = open(os.path.join(STATE, "daemon.lock"), "w")
@@ -275,20 +290,36 @@ def daemon():
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
     except OSError:
         return  # already running
+    signal.signal(signal.SIGHUP, signal.SIG_IGN)  # a detached daemon outlives its starter's terminal
+    signal.signal(signal.SIGTERM, lambda n, _: sys.exit(f"signal {n}"))  # logged below, then exits
+    log("daemon started")
+    try:
+        loop()
+    except BaseException as e:  # SystemExit, KeyboardInterrupt, signals turned into exceptions
+        log(f"daemon died: {type(e).__name__}: {e}")
+        raise
+
+
+def loop():
+    # 09-12: it used to exit after 60 failed ticks of any kind, and only a space switch revived it, so a
+    # dead daemon left new worker tabs as bare dots outside their space. Now it exits only when the server
+    # socket is gone, logs every failure, and agent events revive it too (herdr-plugin.toml).
     cache, slow, fails, frame = {}, {}, 0, 0
     while True:
         spinning = False
         try:
             spinning = tick(cache, slow, frame)
             fails = 0
-        except Exception:
+        except Exception as e:
             fails += 1
             cache.clear()
             slow.clear()
-            if fails > 60:  # server gone ~1 min: exit; startup/event hook revives us
+            log(f"tick failed ({fails}): {type(e).__name__}: {e}")
+            if fails > 60 and not os.path.exists(SOCK):  # server gone: exit; startup hook revives us
+                log("server socket gone; exiting")
                 return
         frame += 1
-        time.sleep(FRAME_SEC if spinning else POLL)
+        time.sleep(FRAME_SEC if spinning else POLL * max(1, min(fails, 5)))  # back off to 5 s while failing
 
 
 def clear():
