@@ -13,6 +13,7 @@ keys that never close a space by accident, and a CLI that lets any tab (includin
 | **Space groups** | Agents sidebar grouped by space: a header per space, a blank row between groups | `plugins/space-groups` |
 | **Agent marks + spinners** | Each agent gets its own mark and colour (Claude ❋ coral, Codex ❀ white, Gemini ✦ blue). While working it animates: Claude cycles Claude Code's own ✢✳✶✻✽ shapes, Codex the same with its ❀, others a braille spinner | same plugin |
 | **State colours** | `‼` red = blocked (permission prompt) · `?` indigo = waiting for your answer · gold = working · `✓` teal = done | plugin + `config/config.toml` |
+| **Focused row** | The tab you are in gets a brighter, iris-tinted background (`#463f66`) instead of Rosé Pine's barely-there `#26233a` | `config/config.toml` (`[theme.custom] active_row_bg`) |
 | **Ask state** | A finished agent whose last reply asks you something (ends with a question, or `STATUS: needs-you: …`) turns indigo `?`, and clears once you answer. Claude is read from its transcript, others from the screen | plugin |
 | **Cloud workers** | A pane tagged `cloud` (a local mirror tab for an agent running in the cloud) shows a ☁ in its agent's colour instead of the mark, pulsing while it works; state signs as usual | plugin + `patches/cloud-glyph.py` |
 | **ALL CAPS headers** | SPACES / AGENTS / GROUPED / + NEW / MENU | `patches/` (patched build) |
@@ -87,7 +88,7 @@ It writes the tokens; the rows that draw them live in `config/config.toml` (`[ui
 
 Needs herdr ≥ 0.9, `jq`, `python3`. Scripts go to `~/.local/bin` as symlinks to this repo, so `git pull` updates them.
 The config starts every tab in `~/AI`: change `new_cwd` and set `CORRAL_CWD` to your own folder.
-Caps headers and the link fix (one patched build): `patches/README.md`. Theme: Rosé Pine. Sidebar width 32.
+Caps headers and the link fix (one patched build): `patches/README.md`. Theme: Rosé Pine, with a brighter focused row. Sidebar width 32.
 
 ## Keys (prefix = `ctrl+z`, `ctrl+b` also works)
 
