@@ -20,6 +20,10 @@ delivery = "herdr"
 name = "rose-pine"
 auto_switch = false
 
+[theme.custom]
+# focused tab row in the sidebar (14-12): rose-pine default #26233a was too faint; iris-tinted, brighter
+active_row_bg = "#463f66"
+
 [terminal]
 # every new tab starts here (corral keeps all spaces in one folder; see README)
 new_cwd = "~/AI"
