@@ -1,0 +1,35 @@
+diff --git a/src/client/mod.rs b/src/client/mod.rs
+index b8039f42..88046c91 100644
+--- a/src/client/mod.rs
++++ b/src/client/mod.rs
+@@ -85,6 +85,20 @@ fn refresh_host_mouse_capture(enabled: bool, sgr_pixels: bool) {
+     }
+ }
+ 
++/// corral: Terminal.app keeps characters past the right edge when its window
++/// narrows and paints them into the sub-cell strip at the window edge. Scrolling
++/// every row off replaces them with fresh rows at the new width; the forced
++/// repaint after a resize redraws the frame.
++fn scroll_out_hidden_columns(rows: u16) {
++    use std::io::Write;
++    let mut seq = format!("\x1b[r\x1b[{rows};1H");
++    seq.push_str(&"\n".repeat(usize::from(rows)));
++    let mut out = io::stdout();
++    if let Err(err) = out.write_all(seq.as_bytes()).and_then(|()| out.flush()) {
++        warn!(err = %err, "failed to scroll out hidden columns");
++    }
++}
++
+ fn refresh_host_keyboard_protocol(
+     terminal_guard: &TerminalGuard,
+     report_all_keys: bool,
+@@ -1312,6 +1326,9 @@ async fn run_client_loop(
+                     state.keyboard_report_all_active,
+                     true,
+                 );
++                if new_cols < state.reported_size.0 {
++                    scroll_out_hidden_columns(new_rows);
++                }
+                 state.reported_size = (new_cols, new_rows);
+                 state.reported_cell_size = (cell_width_px, cell_height_px);
+                 state.pixel_geometry_exact = pixel_geometry_exact;

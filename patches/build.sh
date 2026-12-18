@@ -1,6 +1,7 @@
 #!/bin/bash
 # Build herdr with the ALL CAPS sidebar headers (SPACES, AGENTS, + NEW, MENU, GROUPED) and the
-# link double-open fix (link-double-press.patch), and install it.
+# link double-open fix (link-double-press.patch), and the narrow-window strip fix
+# (narrow-strip.patch), and install it.
 # Needs: git, cargo (rustup), Zig 0.16.0 exactly (newer Zig fails). ZIG=/path/to/zig-0.16.0/zig ./build.sh
 # REF defaults to the commit the patch was made on; try a newer tag at your own risk.
 set -euo pipefail
@@ -16,6 +17,7 @@ if [[ $SRC != "$CACHE" && -n $(git status --porcelain) ]]; then echo "$SRC has u
 git fetch -q origin; git checkout -q -f "$REF"; git clean -fdq
 git apply "$HERE/header-caps.patch"
 git apply "$HERE/link-double-press.patch"
+git apply "$HERE/narrow-strip.patch"
 ZIG="$ZIG" cargo build --release
 BIN=$(command -v herdr || echo "$HOME/.local/bin/herdr")
 BAK="$BIN.orig-$(date +%Y%m%d-%H%M%S)"
