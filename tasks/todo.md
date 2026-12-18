@@ -1,7 +1,7 @@
 # corral — todo
 
 ## Current state
-- Branch main · last session 2026-12-09 (space-groups daemon: killed by orphan-watch; self-heal shipped 767b285)
+- Branch main · last session 2026-12-18 (right-edge strip fix: narrow-strip.patch installed, verified by Jordan)
 
 ## Blocked
 - None
@@ -24,6 +24,7 @@
 - [x] Link double-open: patches/link-double-press.patch + test, build.sh applies it and swaps the binary safely; installed (188e575)
 - [x] Nimbus resized: 1.4 cells, centred on the cell, on the baseline; same centre + ink weight as ❋ in real Terminal (31d3019)
 - [x] Sidebar bare yellow dots: daemon logs failures + death, no self-exit while server lives, revives on pane.agent_detected (767b285)
+- [x] Right-edge strip text: patches/narrow-strip.patch, installed 18-12, verified by Jordan (3af5cc9)
 
 ## Session log
 ### Session — 2026-12-03
@@ -55,3 +56,8 @@
 - Symptom: new worker tabs as nameless yellow dots between space groups. Cause: space-groups daemon dead (no tokens on new panes); orphan-watch kills it every 20 min since 03-12 (ppid 1, Python, path under ~/AI/), and only a space switch revived it
 - Fix: groups.py logs to daemon.log, catches SIGTERM to log it, exits only if the socket is gone; manifest revives on pane.agent_detected (767b285). orphan-watch KEEP patch in shikigami-core (b4f256c, not applied)
 - Next: Jordan applies the patch
+
+### Session — 2026-12-18 (right-edge strip)
+- Symptom: old text in a thin strip right of herdr's border. Cause: Terminal.app keeps characters past the edge when the window narrows (rows read back up to 583 chars on 100 cols) and paints them into the leftover sub-cell strip
+- Ruled out: scroll bars, window-grid geometry, ESC[2J/[3J. Scrolling every row off cleared it → client patch on narrowing resize; installed, widen+shrink check = rows exactly window width; Jordan confirmed
+- Next: nothing open from this session

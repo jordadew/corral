@@ -20,6 +20,13 @@ macOS Terminal.app reports one Ctrl+click as two identical presses and one relea
 link twice. `link-double-press.patch` drops a second press on the same cell before its release (with a test,
 `duplicate_ctrl_press_from_terminal_app_activates_link_once`). `build.sh` applies it after `header-caps.patch`.
 
+# Right-edge strip fix
+
+When a Terminal.app window narrows, Terminal keeps each row's characters past the new right edge and paints them into
+the strip narrower than one cell at the window edge (Rectangle widths rarely divide evenly into cells), so old text
+showed beside herdr's border. `narrow-strip.patch` makes the client scroll every row off on a narrowing resize; the
+forced repaint then redraws the frame on fresh rows at the new width. `build.sh` applies it after the link fix.
+
 # Cloud glyph
 
 `cloud-glyph.py` adds Nimbus, a 1.4-cell-wide cloud centred on its cell, at U+E1D1 (alias U+E1D0, the first glyph) to a TrueType font,
