@@ -19,7 +19,7 @@ Cloud workers (03-12): a pane whose metadata carries a `cloud` token (any source
 in the cloud, shown by a local mirror tab. Its mark becomes a ☁ in the agent's own colour
 (coral Claude, white Codex) that pulses bright/dim while working; state signs as usual.
 """
-import fcntl, glob, json, os, re, signal, socket, subprocess, sys, time
+import fcntl, glob, json, os, re, shutil, signal, socket, subprocess, sys, time
 
 SOURCE = "space-groups"
 SOCK = os.environ.get("HERDR_SOCKET_PATH") or os.path.expanduser("~/.config/herdr/herdr.sock")
@@ -268,6 +268,26 @@ def tick(cache, slow, frame):
     return slow["spin"] == "on" and any(a.get("agent_status") == "working" for a in agents)
 
 
+def watch_signature(slow):
+    """macOS ties herdr's permissions to its signature (bin/herdr-sign). An update or install from elsewhere swaps in
+    an unsigned binary, and the permission prompts come back with nothing to say why: check each new binary once and say so."""
+    if time.time() - slow.get("at", 0) < 10:
+        return
+    slow["at"] = time.time()
+    signer, herdr = shutil.which("herdr-sign") or os.path.expanduser("~/.local/bin/herdr-sign"), shutil.which("herdr") or os.path.expanduser("~/.local/bin/herdr")
+    if sys.platform != "darwin" or not os.path.exists(signer):
+        return
+    st = os.stat(herdr)
+    if slow.get("binary") == (st.st_ino, st.st_mtime):
+        return
+    slow["binary"] = (st.st_ino, st.st_mtime)
+    r = subprocess.run([signer, "--check", herdr], capture_output=True, text=True, timeout=30)
+    if r.returncode:
+        log(r.stderr.strip())
+        subprocess.run([herdr, "notification", "show", "herdr was replaced by an unsigned build", "--body",
+                        "macOS will ask for its permissions again. Run corral's patches/build.sh"], capture_output=True, timeout=30)
+
+
 def log(msg):
     """Daemon log (STATE/daemon.log), capped at ~256 KB, so a death is never silent again."""
     path = os.path.join(STATE, "daemon.log")
@@ -304,9 +324,13 @@ def loop():
     # 09-12: it used to exit after 60 failed ticks of any kind, and only a space switch revived it, so a
     # dead daemon left new worker tabs as bare dots outside their space. Now it exits only when the server
     # socket is gone, logs every failure, and agent events revive it too (herdr-plugin.toml).
-    cache, slow, fails, frame = {}, {}, 0, 0
+    cache, slow, signed, fails, frame = {}, {}, {}, 0, 0
     while True:
         spinning = False
+        try:
+            watch_signature(signed)
+        except Exception as e:  # never the sidebar's problem
+            log(f"signature check failed: {type(e).__name__}: {e}")
         try:
             spinning = tick(cache, slow, frame)
             fails = 0

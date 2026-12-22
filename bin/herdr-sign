@@ -1,0 +1,48 @@
+#!/bin/bash
+# Sign the herdr binary the same way every time, so macOS keeps the permissions you gave it.
+#   herdr-sign [file]           sign it (default: the installed herdr), prove it, swap it in; safe while herdr runs
+#   herdr-sign --check [file]   exit 1 if macOS would treat it as a different app from the one last signed here
+#
+# Why: macOS ties a permission (Screen Recording, …) to the app's signature. An unsigned build is known only by its
+# exact bytes, so every rebuild is a stranger: Settings still shows herdr as on, and macOS asks again. A certificate
+# gives every build the same identity.
+#
+# The certificate: $HERDR_SIGN_IDENTITY, else the first line of ~/.config/corral/signing-identity: a name or SHA-1
+# from `security find-identity -p codesigning`. None yet? Keychain Access → Certificate Assistant → Create a
+# Certificate → Self-Signed Root, type Code Signing. With none set, the build is signed without one (the default of
+# any local build) and says so. Nothing personal belongs in this repo.
+set -euo pipefail
+ID=dev.corral.herdr   # never change it: it is half of the identity macOS remembers
+CFG=${XDG_CONFIG_HOME:-$HOME/.config}/corral
+REQ=$CFG/herdr-requirement   # what macOS will match against: written after each signing, read by --check
+fail() { echo "herdr-sign: $*" >&2; exit 1; }
+[[ $(uname) == Darwin ]] || exit 0
+
+check=0; [[ ${1:-} == --check ]] && { check=1; shift; }
+BIN=${1:-$(command -v herdr || echo "$HOME/.local/bin/herdr")}
+[[ -L $BIN ]] && BIN=$(readlink -f "$BIN")
+[[ -f $BIN ]] || fail "no such file: $BIN"
+
+if (( check )); then
+  [[ -s $REQ ]] || exit 0   # never signed with a certificate here: nothing to hold it to
+  codesign --verify --strict -R="$(cat "$REQ")" "$BIN" 2>/dev/null || fail "$BIN is not signed as herdr; macOS will ask for its permissions again. Fix: patches/build.sh"
+  exit 0
+fi
+
+WHO=${HERDR_SIGN_IDENTITY:-$(head -1 "$CFG/signing-identity" 2>/dev/null || true)}
+NEW=$BIN.signing.$$; trap 'rm -f "$NEW"' EXIT
+cp "$BIN" "$NEW"
+codesign --force --sign "${WHO:--}" --identifier "$ID" --timestamp=none "$NEW" || fail "signing failed (certificate: ${WHO:-none}); $BIN left as it was"
+codesign --verify --strict "$NEW" || fail "the signature doesn't verify; $BIN left as it was"
+"$NEW" --version >/dev/null || fail "the signed binary doesn't start; $BIN left as it was"
+if [[ -z $WHO ]]; then
+  echo "herdr-sign: WARNING: no certificate set, so macOS will ask for herdr's permissions again after every build. See the top of $0" >&2
+else
+  req=$(codesign -d -r- "$NEW" 2>/dev/null | sed -n 's/^designated => //p')
+  [[ $req == *"identifier \"$ID\""* && $req != *cdhash* ]] || fail "the signature isn't tied to the certificate ($req); $BIN left as it was"
+  mkdir -p "$CFG"
+  [[ -s $REQ && $(cat "$REQ") != "$req" ]] && echo "herdr-sign: the certificate changed: macOS will ask for herdr's permissions once more" >&2
+  printf '%s\n' "$req" > "$REQ"
+fi
+mv -f "$NEW" "$BIN"   # a new file, never written over: macOS kills a binary changed in place
+echo "signed $BIN${WHO:+ ($req)}"

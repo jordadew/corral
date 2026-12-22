@@ -1,0 +1,17 @@
+diff --git a/src/update.rs b/src/update.rs
+index f12af0aa..0862ae28 100644
+--- a/src/update.rs
++++ b/src/update.rs
+@@ -2181,6 +2181,12 @@ fn preserve_preview_channel_for_install(
+ 
+ /// Manual self-update command (`herdr update`).
+ pub fn self_update(options: SelfUpdateOptions) -> Result<Version, String> {
++    // corral: this build is patched and signed. The upstream binary is neither, so installing it here would drop the
++    // patches and make macOS ask for every permission again.
++    if cfg!(target_os = "macos") {
++        return Err("this herdr is corral's patched, signed build, so `herdr update` is off; to update, run corral's patches/build.sh with REF=<version tag>, e.g. REF=v0.9.6".into());
++    }
++
+     let channel = UpdateChannel::configured();
+ 
+     if is_homebrew_managed_install() {

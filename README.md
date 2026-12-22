@@ -89,7 +89,7 @@ It writes the tokens; the rows that draw them live in `config/config.toml` (`[ui
 
 Needs herdr ≥ 0.9, `jq`, `python3`. Scripts go to `~/.local/bin` as symlinks to this repo, so `git pull` updates them.
 The config starts every tab in `~/AI`: change `new_cwd` and set `CORRAL_CWD` to your own folder.
-Caps headers, the link fix and the right-edge fix (one patched build): `patches/README.md`. Theme: Rosé Pine, with a brighter focused row. Sidebar width 32.
+Caps headers, the link fix and the right-edge fix (one patched build, signed so macOS keeps its permissions): `patches/README.md`. Theme: Rosé Pine, with a brighter focused row. Sidebar width 32.
 
 ## Keys (prefix = `ctrl+z`, `ctrl+b` also works)
 
