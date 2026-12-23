@@ -1,7 +1,7 @@
 # corral — todo
 
 ## Current state
-- Branch main · last session 2026-12-18 (right-edge strip fix: narrow-strip.patch installed, verified by Jordan)
+- Branch main · last session 2026-12-23 (every herdr build signed with one identity; screen recording re-granted and verified)
 
 ## Blocked
 - None
@@ -12,6 +12,7 @@
 - [ ] Once Nimbus is confirmed live: delete ~/AI/_review/font-backups/JetBrainsMonoHerdr-Regular.before-nimbus.ttf
 - [ ] Jordan applies shikigami-core docs/patches/2026-12-09-orphan-watch-keep-space-groups.diff (orphan-watch keeps the daemon; b4f256c)
 - [ ] After the next real worker spawn: daemon.log shows no deaths, new tab renders in its space at once
+- [ ] Unsigned-herdr warning (groups.py `watch_signature`) starts when the space-groups daemon next restarts
 
 
 ## Backlog
@@ -25,6 +26,7 @@
 - [x] Nimbus resized: 1.4 cells, centred on the cell, on the baseline; same centre + ink weight as ❋ in real Terminal (31d3019)
 - [x] Sidebar bare yellow dots: daemon logs failures + death, no self-exit while server lives, revives on pane.agent_detected (767b285)
 - [x] Right-edge strip text: patches/narrow-strip.patch, installed 18-12, verified by Jordan (3af5cc9)
+- [x] herdr re-asking for screen recording: bin/herdr-sign + build.sh, `herdr update` off (8326bd1); grant matches the certificate, verified 2026-12-23
 
 ## Session log
 ### Session — 2026-12-03
@@ -61,3 +63,8 @@
 - Symptom: old text in a thin strip right of herdr's border. Cause: Terminal.app keeps characters past the edge when the window narrows (rows read back up to 583 chars on 100 cols) and paints them into the leftover sub-cell strip
 - Ruled out: scroll bars, window-grid geometry, ESC[2J/[3J. Scrolling every row off cleared it → client patch on narrowing resize; installed, widen+shrink check = rows exactly window width; Jordan confirmed
 - Next: nothing open from this session
+
+### Session — 2026-12-23 (signed builds)
+- Cause: macOS grant pinned to an old ad-hoc build; every rebuild looked like a new app. Now signed by bin/herdr-sign; two builds in a row share one requirement
+- Jordan re-granted; a real screen capture from a tab raised no prompt; calendar and microphone also allowed
+- Next: nothing open beyond the daemon restart above
